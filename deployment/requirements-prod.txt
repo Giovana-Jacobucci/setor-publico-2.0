@@ -1,0 +1,5 @@
+# Servidores WSGI recomendados para produção (instalar conforme o SO do servidor)
+# Windows:
+waitress>=3.0,<4
+# Linux:
+gunicorn>=22.0,<24

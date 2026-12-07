@@ -1,0 +1,93 @@
+@startuml autenticacao_classes
+title SIGDEI — Diagrama de Classes de Autenticação, Políticas e Segurança (Parte 3)
+skinparam classAttributeIconSize 0
+
+class Users {
+  +id: BigInt
+  +matricula: String
+  +nome: String
+  +nivel_acesso: String
+  +id_setor: Sector
+  +primeiro_acesso: Boolean
+  +ativo: Boolean
+  +token_version: Integer
+  +pergunta_seguranca: String
+  +resposta_seguranca_hash: String
+}
+
+class SessaoUsuario {
+  +id: BigInt
+  +id_usuario: Users
+  +jti_refresh: String
+  +token_version_emissao: Integer
+  +expira_em: DateTime
+  +revogada: Boolean
+  +motivo_revogacao: String
+}
+
+class TokenRecuperacaoSenha {
+  +id: BigInt
+  +id_usuario: Users
+  +token_hash: String
+  +expira_em: DateTime
+  +usado_em: DateTime
+}
+
+class AuditoriaSeguranca {
+  +id: BigInt
+  +id_usuario_ator: Users
+  +id_usuario_alvo: Users
+  +evento: String
+  +sucesso: Boolean
+  +ip_origem: String
+  +detalhes_json: JSON
+}
+
+interface AuthorizationPolicy <<Strategy>> {
+  +can_manage_users(): Boolean
+  +can_view_sector_users(): Boolean
+  +can_access_cross_indicators(): Boolean
+  +can_access_assistant(): Boolean
+  +can_configure_indicators(): Boolean
+  +has_global_sector_scope(): Boolean
+}
+
+class SecretaryPolicy
+class ManagerPolicy
+class CollaboratorPolicy
+class DenyAllPolicy
+
+AuthorizationPolicy <|.. SecretaryPolicy
+AuthorizationPolicy <|.. ManagerPolicy
+AuthorizationPolicy <|.. CollaboratorPolicy
+AuthorizationPolicy <|.. DenyAllPolicy
+
+interface PasswordRule <<Composite>> {
+  +validate(password: String, user: Users)
+}
+class AllOfPasswordRules {
+  -rules: List<PasswordRule>
+  +validate(password: String, user: Users)
+}
+PasswordRule <|.. AllOfPasswordRules
+
+class AuthenticationFacade <<Facade>> {
+  +login(matricula, senha, context)
+  +refresh(refresh_token, context)
+  +logout(user, refresh_token, all_sessions, context)
+}
+
+class PasswordRecoveryFacade <<Facade>> {
+  +get_question(matricula, context)
+  +verify_answer(matricula, resposta, context)
+  +reset_password(matricula, reset_token, nova_senha, context)
+}
+
+Users "1" -- "*" SessaoUsuario
+Users "1" -- "*" TokenRecuperacaoSenha
+Users "1" -- "*" AuditoriaSeguranca
+AuthenticationFacade --> SessaoUsuario
+AuthenticationFacade --> AuditoriaSeguranca
+PasswordRecoveryFacade --> TokenRecuperacaoSenha
+PasswordRecoveryFacade --> AllOfPasswordRules
+@enduml

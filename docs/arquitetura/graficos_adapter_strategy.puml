@@ -1,0 +1,23 @@
+@startuml graficos_adapter_strategy
+title SIGDEI — Adapter e Strategy de Gráficos no Frontend (Parte 6)
+skinparam classAttributeIconSize 0
+
+class ChartLibraryAdapter <<Adapter>> {
+  -_instances: Map
+  +render(canvasId, config)
+  +destroy(canvasId)
+  +destroyAll()
+}
+
+interface ChartStrategy <<Strategy>> {
+  +buildConfig(indicator, seriesData)
+}
+class BarChartStrategy
+class LineChartStrategy
+class DonutChartStrategy
+
+ChartStrategy <|.. BarChartStrategy
+ChartStrategy <|.. LineChartStrategy
+ChartStrategy <|.. DonutChartStrategy
+ChartStrategy ..> ChartLibraryAdapter : usa
+@enduml

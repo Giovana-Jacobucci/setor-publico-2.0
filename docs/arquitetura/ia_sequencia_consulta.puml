@@ -1,0 +1,31 @@
+@startuml ia_sequencia_consulta
+title SIGDEI — Sequência de Consulta no Assistente GAFIA
+actor Usuario
+participant "assistente.js" as UI
+participant "AssistantViews" as API
+participant "AssistantFacade" as Facade
+participant "AssistantOrchestrator" as Orch
+participant "QwenAdapter" as Qwen
+participant "ToolRegistry / IndicatorFacade" as Tools
+participant "PostgreSQL" as DB
+participant "LlamaAdapter" as Llama
+
+Usuario -> UI : Envia pergunta
+UI -> API : POST /api/v1/assistente/perguntar/ (JWT)
+API -> Facade : ask(user, question, conversation_id)
+Facade -> Orch : handle_question(...)
+Orch -> Qwen : classify(question, catalog_summary, tools)
+Qwen --> Orch : JSON (intencao, funcao, parametros)
+Orch -> Orch : validate_model_intent()
+Orch -> Tools : execute(funcao, user, params)
+Tools -> DB : Consulta views/serviços oficiais
+DB --> Tools : Resultados oficiais (sem PROCON)
+Tools --> Orch : resultados + fontes
+Orch -> Llama : generate(question, resultados, fontes)
+Llama --> Orch : resposta em PT-BR
+Orch -> Orch : validate_generated_response()
+Orch -> DB : Persiste Conversa, Mensagens e AuditoriaConsultaIA
+Orch --> API : Resposta + dados_oficiais + fontes
+API --> UI : 200 OK JSON
+UI --> Usuario : Exibe resposta e fontes oficiais
+@enduml

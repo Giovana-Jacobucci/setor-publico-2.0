@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indicadores Cruzados | SIGDEI</title>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261125">
+  <link rel="stylesheet" href="assets/css/indicadores-cruzados.css">
+  <script src="assets/vendor/chart.umd.min.js" defer></script>
+  <script src="assets/js/api-client.js" defer></script>
+  <script src="assets/js/core/formatters.js" defer></script>
+  <script src="assets/js/charts/chart-adapter.js" defer></script>
+  <script src="assets/js/charts/chart-strategies.js" defer></script>
+  <script src="assets/js/indicadores-cruzados.js" defer></script>
+</head>
+<body class="cross-page">
+  <main class="cross-shell">
+    <header class="cross-hero">
+      <div>
+        <span class="cross-kicker">Painel estratégico (Secretário e Gestores)</span>
+        <h1>Indicadores Cruzados de Fomento</h1>
+        <p>Jornada das empresas entre SEBRAE Aqui, Banco do Povo e PAT (PROCON excluído conforme RN28).</p>
+      </div>
+      <button id="cross-export" class="cross-export" type="button">Exportar PDF</button>
+    </header>
+
+    <section class="cross-filters" aria-label="Filtros do painel">
+      <label>Data inicial<input id="cross-start" type="date" required></label>
+      <label>Data final<input id="cross-end" type="date" required></label>
+      <button id="cross-apply" type="button">Aplicar período</button>
+      <span id="cross-status" role="status">Carregando indicadores…</span>
+    </section>
+
+    <section id="cross-cards" class="cross-cards" aria-label="Resumo dos indicadores"></section>
+
+    <section class="cross-grid">
+      <article class="cross-panel cross-chart-panel">
+        <div class="cross-panel-heading">
+          <div><h2>Impacto entre setores</h2></div>
+          <span id="cross-period-label" class="cross-period"></span>
+        </div>
+        <div id="cross-charts" class="cross-charts"></div>
+      </article>
+
+      <article class="cross-panel cross-story">
+        <span class="cross-kicker">Leitura do funil</span>
+        <h2>Da orientação ao emprego</h2>
+        <div class="cross-flow" aria-label="Fluxo SEBRAE, Banco do Povo e PAT">
+          <div><span>1</span><strong>SEBRAE Aqui</strong><small>orientação empresarial</small></div>
+          <div>→</div>
+          <div><span>2</span><strong>Banco do Povo</strong><small>crédito liberado</small></div>
+          <div>→</div>
+          <div><span>3</span><strong>PAT</strong><small>emprego e vagas</small></div>
+        </div>
+        <p><strong>Nota sobre IC-02:</strong> representa associação temporal entre crédito liberado e abertura posterior de vagas (PT10 &gt; BP08), não comprovação isolada de causalidade.</p>
+      </article>
+    </section>
+
+    <section class="cross-panel cross-table-panel">
+      <div class="cross-panel-heading">
+        <div><span class="cross-kicker">Auditoria matemática</span><h2>Indicadores IC-01 a IC-04</h2></div>
+      </div>
+      <div class="cross-table-wrap">
+        <table>
+          <thead><tr><th>Código</th><th>Indicador</th><th>Resultado</th><th>Numerador / Denominador</th><th>Status / Fonte</th></tr></thead>
+          <tbody id="cross-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cross-panel cross-table-panel" style="margin-top:18px;">
+      <div class="cross-panel-heading">
+        <div><span class="cross-kicker">RF34</span><h2>Trilhas Autorizadas de Empresas Multissetoriais</h2></div>
+      </div>
+      <div class="cross-table-wrap">
+        <table>
+          <thead><tr><th>Empresa</th><th>Setores de Fomento</th><th>Eventos Cronológicos</th></tr></thead>
+          <tbody id="cross-trails-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="cross-denied" class="cross-denied" hidden>
+      <h2>Acesso restrito a Secretário e Gestores</h2>
+      <p>Os indicadores cruzados e o painel estratégico são exclusivos dos perfis Secretário e Gestor (RN15 / RN19).</p>
+    </div>
+  </main>
+</body>
+</html>

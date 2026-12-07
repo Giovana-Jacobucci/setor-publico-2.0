@@ -1,0 +1,144 @@
+@startuml SIGDEI_Diagrama_ER
+title SIGDEI — Diagrama Entidade-Relacionamento (DER — Parte 2)
+skinparam linetype polyline
+hide empty methods
+
+entity "SETOR" as SETOR {
+  + id_setor [PK]
+  --
+  codigo [UQ]
+  nome
+  ativo
+  escopo_reduzido
+  possui_indicadores_proprios
+  participa_fomento_cruzado
+  requer_sigilo_cnpj
+}
+
+entity "USUARIO" as USUARIO {
+  + id_usuario [PK]
+  --
+  matricula [UQ]
+  nome
+  funcao
+  nivel_acesso
+  # id_setor [FK nullable]
+  senha_hash
+  primeiro_acesso
+  pergunta_seguranca
+  resposta_seguranca_hash
+  ativo
+}
+
+entity "EMPRESA" as EMPRESA {
+  + id [PK]
+  --
+  cnpj [UQ]
+  razao_social
+  ramo_atividade
+}
+
+entity "ATENDIMENTO" as ATENDIMENTO {
+  + id [PK]
+  --
+  data_atendimento
+  # id_colaborador [FK]
+  # id_setor [FK]
+  # id_empresa [FK]
+  desfecho
+}
+
+entity "CAMPO_SETOR" as CAMPO_SETOR {
+  + id_campo [PK]
+  --
+  # id_setor [FK]
+  codigo
+  nome
+  tipo_dado
+  obrigatorio
+  automatico
+  condicao_obrigatoria
+  validacao
+  dominio_valores
+  ordem
+  ativo
+}
+
+entity "OCUPACAO_CBO" as CBO {
+  + id_ocupacao [PK]
+  --
+  codigo [UQ]
+  titulo
+  familia
+  ativo
+}
+
+entity "VALOR_CAMPO_ATENDIMENTO" as VALOR_CAMPO {
+  + id [PK]
+  --
+  # id_atendimento [FK]
+  # id_campo [FK]
+  valor_texto
+  valor_inteiro
+  valor_decimal
+  valor_data
+  valor_booleano
+  # id_ocupacao_cbo [FK nullable]
+}
+
+entity "INDICADOR" as INDICADOR {
+  + id_indicador [PK]
+  --
+  codigo [UQ]
+  nome
+  # id_setor [FK nullable]
+  escopo
+  tipo_dado
+  unidade
+  formula_descricao
+  view_origem
+  view_implementada
+  ativo
+}
+
+entity "CONFIGURACAO_INDICADOR_SETOR" as CFG_IND {
+  + id_configuracao [PK]
+  --
+  # id_setor [FK]
+  # id_indicador [FK]
+  exibir
+  ordem
+  # id_usuario_atualizacao [FK nullable]
+}
+
+entity "AUDITORIA_CONSULTA_IA" as AUDIT_IA {
+  + id_auditoria [PK]
+  --
+  # id_usuario [FK]
+  # id_setor_contexto [FK nullable]
+  pergunta
+  resposta
+  periodo_inicio
+  periodo_fim
+  views_consultadas
+  modelo_roteador
+  modelo_resposta
+  latencia_ms
+  sucesso
+}
+
+SETOR |o--o{ USUARIO : "lotação"
+USUARIO ||--o{ ATENDIMENTO : "autoria"
+SETOR ||--o{ ATENDIMENTO : "origem"
+EMPRESA ||--o{ ATENDIMENTO : "beneficiário/fornecedor"
+SETOR ||--|{ CAMPO_SETOR : "configuração RF39"
+ATENDIMENTO ||--o{ VALOR_CAMPO : "preenchimento"
+CAMPO_SETOR ||--o{ VALOR_CAMPO : "definição"
+CBO |o--o{ VALOR_CAMPO : "referência PT03"
+SETOR |o--o{ INDICADOR : "catálogo setorial"
+SETOR ||--o{ CFG_IND : "painel"
+INDICADOR ||--o{ CFG_IND : "seleção RF11/12"
+USUARIO |o--o{ CFG_IND : "auditoria config"
+USUARIO ||--o{ AUDIT_IA : "consulta RF36"
+SETOR |o--o{ AUDIT_IA : "escopo"
+@enduml

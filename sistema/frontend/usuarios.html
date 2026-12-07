@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Usuários | SIGDEI</title>
+    <link rel="stylesheet" href="assets/css/style.css?v=20261125">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+        .filter-grid { display: grid; grid-template-columns: 2fr 1fr auto auto; gap: 1rem; align-items: end; }
+        .password-help { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.3rem; display: block; line-height: 1.4; }
+        .pagination-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; flex-wrap: wrap; gap: 0.75rem; color: var(--text-muted); font-size: 0.9rem; }
+        .pagination-controls { display: flex; gap: 0.5rem; align-items: center; }
+        @media (max-width: 760px) { .filter-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-logo" style="display:flex;align-items:center;gap:10px;">
+            <img src="assets/img/logo_prefeitura.png" alt="Logo Prefeitura de Iracemápolis" style="height:35px;">
+            <span>SIGDEI</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Painel de Controle</a></li>
+            <li><a href="indicadores.html" class="nav-link"><i class="fa-solid fa-chart-bar"></i> Indicadores</a></li>
+            <li><a href="atendimentos.html" class="nav-link"><i class="fa-solid fa-building"></i> Atendimentos</a></li>
+            <li><a href="usuarios.html" class="nav-link active"><i class="fa-solid fa-users"></i> Usuários</a></li>
+            <li><a href="configuracoes.html" class="nav-link"><i class="fa-solid fa-gear"></i> Configurações</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="header glass" style="padding:1rem 2rem; border-radius:12px; margin-bottom:2rem;">
+            <h2 class="page-title">Gerenciamento de Usuários</h2>
+            <div class="user-profile">
+                <div class="user-info" style="text-align:right;">
+                    <h4 id="user-name">Carregando...</h4>
+                    <p id="user-role">Carregando...</p>
+                </div>
+                <div id="user-avatar" style="width:40px;height:40px;border-radius:50%;background:var(--primary-color);display:flex;align-items:center;justify-content:center;font-weight:bold;">-</div>
+                <a href="#" id="logout-btn" title="Sair" aria-label="Sair" style="color:var(--text-muted);margin-left:1rem;"><i class="fa-solid fa-right-from-bracket"></i></a>
+            </div>
+        </header>
+
+        <div id="alert-box" class="alert" style="display:none;" role="alert"></div>
+
+        <!-- CADASTRO EXCLUSIVO DO SECRETÁRIO (RF02 / RN01) -->
+        <section id="painel-cadastro" class="glass" style="padding:2rem; margin-bottom:2rem; display:none;">
+            <h3 style="margin-bottom:1.5rem;"><i class="fa-solid fa-user-plus"></i> Novo Usuário</h3>
+            <form id="form-cadastro">
+                <div class="grid-form">
+                    <div class="form-group">
+                        <label class="form-label" for="matricula">Matrícula</label>
+                        <input type="text" id="matricula" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="nome">Nome Completo</label>
+                        <input type="text" id="nome" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="funcao">Função / Cargo</label>
+                        <input type="text" id="funcao" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="nivel_acesso">Nível de Acesso</label>
+                        <select id="nivel_acesso" class="form-control" required>
+                            <option value="Colaborador">Colaborador</option>
+                            <option value="Gestor">Gestor</option>
+                            <option value="Secretário">Secretário</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="id_setor">Setor</label>
+                        <select id="id_setor" class="form-control" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="senha">Senha Inicial</label>
+                        <input type="password" id="senha" class="form-control" autocomplete="new-password" required>
+                        <span class="password-help">Mínimo 6 caracteres, com maiúscula, minúscula, número e caractere especial.</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="btn-cadastrar" style="width:auto; margin-top:1rem;">
+                    <i class="fa-solid fa-save"></i> Cadastrar Usuário
+                </button>
+            </form>
+        </section>
+
+        <!-- CONSULTA E FILTROS (RF05-RF08) -->
+        <section class="glass" style="padding:1.5rem 2rem; margin-bottom:2rem;">
+            <h3 style="margin-bottom:1rem;"><i class="fa-solid fa-magnifying-glass"></i> Consultar Usuários</h3>
+            <form id="form-busca" class="filter-grid">
+                <div class="form-group" style="margin:0;">
+                    <label class="form-label" for="search">Nome ou Matrícula</label>
+                    <input type="text" id="search" class="form-control" placeholder="Pesquisar por nome ou matrícula...">
+                </div>
+                <div class="form-group" style="margin:0;" id="wrap-filter-setor">
+                    <label class="form-label" for="filter_setor">Setor</label>
+                    <select id="filter_setor" class="form-control">
+                        <option value="todos">Todos os Setores</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" id="btn-buscar" style="width:auto;">
+                    <i class="fa-solid fa-search"></i> Buscar
+                </button>
+                <button type="button" id="btn-limpar" class="btn" style="display:none;background:var(--status-gray);color:white;">
+                    Limpar
+                </button>
+            </form>
+        </section>
+
+        <!-- LISTAGEM -->
+        <section class="glass" style="padding:2rem;">
+            <h3 id="lista-titulo" style="margin-bottom:1rem;">Lista de Usuários</h3>
+            <div class="table-container">
+                <table class="data-table" id="table-usuarios">
+                    <thead>
+                        <tr>
+                            <th>Matrícula</th>
+                            <th>Nome</th>
+                            <th>Função</th>
+                            <th>Setor</th>
+                            <th>Nível</th>
+                            <th>Status</th>
+                            <th id="coluna-acoes">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="7" style="text-align:center;">Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination-bar" id="pagination-bar" style="display:none;">
+                <span id="pagination-info"></span>
+                <div class="pagination-controls">
+                    <button type="button" class="btn btn-sm" id="btn-prev-page">Anterior</button>
+                    <button type="button" class="btn btn-sm" id="btn-next-page">Próxima</button>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="assets/js/api-client.js"></script>
+<script>
+const user = window.SIGDEI_API.requireAuth({ allowedRoles: ['Secretário', 'Gestor'] });
+
+let currentPage = 1;
+let totalPages = 1;
+
+if (user) {
+    document.getElementById('user-name').textContent = user.nome || '';
+    document.getElementById('user-role').textContent = user.nivel_acesso || '';
+    document.getElementById('user-avatar').textContent = user.nome ? user.nome.charAt(0).toUpperCase() : '?';
+
+    if (user.nivel_acesso === 'Secretário') {
+        document.getElementById('painel-cadastro').style.display = 'block';
+    } else {
+        document.getElementById('coluna-acoes').style.display = 'none';
+    }
+}
+
+document.getElementById('logout-btn').addEventListener('click', (event) => {
+    event.preventDefault();
+    window.SIGDEI_API.logout(false);
+});
+
+function mostrarAlerta(mensagem, erro = false) {
+    const box = document.getElementById('alert-box');
+    box.className = erro ? 'alert alert-error' : 'alert alert-success';
+    box.textContent = mensagem;
+    box.style.display = 'block';
+    setTimeout(() => { box.style.display = 'none'; }, 4500);
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text == null ? '' : String(text);
+    return div.innerHTML;
+}
+
+function atualizarObrigatoriedadeSetorCadastro() {
+    const nivel = document.getElementById('nivel_acesso').value;
+    const selectSetor = document.getElementById('id_setor');
+    if (nivel === 'Secretário') {
+        selectSetor.required = false;
+    } else {
+        selectSetor.required = true;
+    }
+}
+document.getElementById('nivel_acesso').addEventListener('change', atualizarObrigatoriedadeSetorCadastro);
+
+async function carregarSetores() {
+    const response = await window.SIGDEI_API.apiFetch('/setores/');
+    if (!response.ok) return;
+    const setores = await response.json();
+
+    const selectCadastro = document.getElementById('id_setor');
+    const selectFiltro = document.getElementById('filter_setor');
+    selectCadastro.innerHTML = '<option value="">Departamento (Opcional para Secretário)</option>';
+    selectFiltro.innerHTML = '<option value="todos">Todos os Setores</option>';
+
+    setores.forEach((setor) => {
+        const opt = `<option value="${setor.id_setor}">${escapeHtml(setor.nome)}</option>`;
+        selectCadastro.innerHTML += opt;
+        selectFiltro.innerHTML += opt;
+    });
+
+    if (user && user.nivel_acesso === 'Gestor') {
+        selectFiltro.value = String(user.id_setor || '');
+        selectFiltro.disabled = true;
+        const nomeSetor = setores.find(s => s.id_setor === user.id_setor)?.nome || '';
+        document.getElementById('lista-titulo').textContent = `Usuários do Setor: ${nomeSetor}`;
+    }
+    atualizarObrigatoriedadeSetorCadastro();
+}
+
+async function carregarUsuarios(page = 1) {
+    const termo = document.getElementById('search').value.trim();
+    const filtroSetor = document.getElementById('filter_setor').value;
+    const params = new URLSearchParams({ page: String(page) });
+
+    if (termo) params.set('search', termo);
+    if (user && user.nivel_acesso === 'Secretário' && filtroSetor !== 'todos') {
+        params.set('setor', filtroSetor);
+    }
+
+    document.getElementById('btn-limpar').style.display =
+        (termo || (user && user.nivel_acesso === 'Secretário' && filtroSetor !== 'todos'))
+            ? 'inline-block'
+            : 'none';
+
+    const tbody = document.querySelector('#table-usuarios tbody');
+    try {
+        const response = await window.SIGDEI_API.apiFetch(`/usuarios/?${params.toString()}`);
+        if (!response.ok) {
+            const err = await response.json();
+            mostrarAlerta(window.SIGDEI_API.formatError(err, 'Erro ao consultar usuários.'), true);
+            return;
+        }
+        const payload = await response.json();
+        const lista = Array.isArray(payload) ? payload : (payload.results || []);
+        const total = Array.isArray(payload) ? lista.length : (payload.count || 0);
+        currentPage = page;
+        totalPages = Math.max(1, Math.ceil(total / 20));
+
+        renderTabela(lista);
+        renderPaginacao(total, payload.previous, payload.next);
+    } catch (error) {
+        console.error(error);
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Erro ao conectar com a API.</td></tr>';
+    }
+}
+
+function renderTabela(lista) {
+    const tbody = document.querySelector('#table-usuarios tbody');
+    const isSec = user && user.nivel_acesso === 'Secretário';
+    tbody.innerHTML = '';
+
+    if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="${isSec ? 7 : 6}" style="text-align:center;">Nenhum usuário encontrado.</td></tr>`;
+        return;
+    }
+
+    lista.forEach((u) => {
+        const setorNome = u.nome_setor || (u.nivel_acesso === 'Secretário' ? 'Departamento' : 'Não informado');
+        const statusTag = u.ativo
+            ? '<span class="status-tag status-concluido">Ativo</span>'
+            : '<span class="status-tag status-atrasado">Inativo</span>';
+        const nivelHtml = u.nivel_acesso === 'Secretário'
+            ? '<span style="color:var(--status-green);font-weight:bold;"><i class="fa-solid fa-shield-halved"></i> Secretário</span>'
+            : escapeHtml(u.nivel_acesso);
+
+        let acoesTd = '';
+        if (isSec) {
+            let acoes = '-';
+            if (u.id_usuario !== user.id_usuario && u.ativo) {
+                acoes = `<button type="button" class="btn btn-sm" style="background:var(--status-red);color:white;" onclick="excluirUsuario(${u.id_usuario}, '${escapeHtml(u.nome)}')" title="Excluir ou desativar usuário"><i class="fa-solid fa-trash"></i></button>`;
+            }
+            acoesTd = `<td>${acoes}</td>`;
+        }
+
+        tbody.innerHTML += `
+            <tr>
+                <td>${escapeHtml(u.matricula)}</td>
+                <td><strong>${escapeHtml(u.nome)}</strong></td>
+                <td>${escapeHtml(u.funcao || '-')}</td>
+                <td><span class="status-tag status-encerrado">${escapeHtml(setorNome)}</span></td>
+                <td>${nivelHtml}</td>
+                <td>${statusTag}</td>
+                ${acoesTd}
+            </tr>
+        `;
+    });
+}
+
+function renderPaginacao(total, prevUrl, nextUrl) {
+    const bar = document.getElementById('pagination-bar');
+    if (total <= 0) {
+        bar.style.display = 'none';
+        return;
+    }
+    bar.style.display = 'flex';
+    document.getElementById('pagination-info').textContent = `Página ${currentPage} de ${totalPages} (${total} registro(s))`;
+    document.getElementById('btn-prev-page').disabled = !prevUrl;
+    document.getElementById('btn-next-page').disabled = !nextUrl;
+}
+
+document.getElementById('btn-prev-page').addEventListener('click', () => {
+    if (currentPage > 1) carregarUsuarios(currentPage - 1);
+});
+document.getElementById('btn-next-page').addEventListener('click', () => {
+    if (currentPage < totalPages) carregarUsuarios(currentPage + 1);
+});
+
+document.getElementById('form-busca').addEventListener('submit', (event) => {
+    event.preventDefault();
+    carregarUsuarios(1);
+});
+document.getElementById('filter_setor').addEventListener('change', () => carregarUsuarios(1));
+document.getElementById('btn-limpar').addEventListener('click', () => {
+    document.getElementById('search').value = '';
+    if (user && user.nivel_acesso === 'Secretário') {
+        document.getElementById('filter_setor').value = 'todos';
+    }
+    carregarUsuarios(1);
+});
+
+let cadastrando = false;
+document.getElementById('form-cadastro').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (cadastrando || !user || user.nivel_acesso !== 'Secretário') return;
+
+    const btn = document.getElementById('btn-cadastrar');
+    cadastrando = true;
+    btn.disabled = true;
+
+    const idSetorVal = document.getElementById('id_setor').value;
+    const body = {
+        matricula: document.getElementById('matricula').value.trim(),
+        nome: document.getElementById('nome').value.trim(),
+        funcao: document.getElementById('funcao').value.trim(),
+        nivel_acesso: document.getElementById('nivel_acesso').value,
+        id_setor: idSetorVal ? Number(idSetorVal) : null,
+        senha: document.getElementById('senha').value,
+    };
+
+    try {
+        const response = await window.SIGDEI_API.apiFetch('/usuarios/', {
+            method: 'POST',
+            body: JSON.stringify(body),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            mostrarAlerta(window.SIGDEI_API.formatError(data, 'Erro ao cadastrar usuário.'), true);
+            return;
+        }
+        mostrarAlerta('Usuário cadastrado com sucesso!');
+        event.target.reset();
+        atualizarObrigatoriedadeSetorCadastro();
+        await carregarUsuarios(1);
+    } catch (error) {
+        console.error(error);
+        mostrarAlerta('Erro ao conectar com o servidor.', true);
+    } finally {
+        cadastrando = false;
+        btn.disabled = false;
+    }
+});
+
+window.excluirUsuario = async function (id, nome) {
+    if (!user || user.nivel_acesso !== 'Secretário') return;
+    if (!confirm(`Confirmar exclusão/desativação do usuário "${nome}"? Caso possua atendimentos registrados, ele será apenas desativado para preservar a autoria histórica.`)) {
+        return;
+    }
+    try {
+        const response = await window.SIGDEI_API.apiFetch(`/usuarios/${id}/`, { method: 'DELETE' });
+        if (response.status === 204) {
+            mostrarAlerta('Usuário excluído com sucesso.');
+            await carregarUsuarios(currentPage);
+            return;
+        }
+        const data = await response.json();
+        if (!response.ok) {
+            mostrarAlerta(window.SIGDEI_API.formatError(data, 'Não foi possível excluir o usuário.'), true);
+            return;
+        }
+        mostrarAlerta(data.message || 'Usuário desativado com sucesso.');
+        await carregarUsuarios(currentPage);
+    } catch (error) {
+        console.error(error);
+        mostrarAlerta('Erro ao conectar com o servidor.', true);
+    }
+};
+
+async function init() {
+    if (!user) return;
+    await carregarSetores();
+    await carregarUsuarios(1);
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+@startuml diagrama_implantacao
+title SIGDEI — Diagrama de Implantação (Rede Local da Prefeitura)
+
+node "Estação de Trabalho" <<device>> {
+  artifact "Navegador Web\n(HTML5 / CSS3 / JS)" as Browser
+}
+
+node "Servidor do Departamento (Windows ou Linux)" <<device>> {
+  node "Proxy Reverso TLS (Nginx/Caddy/IIS)" <<executionEnvironment>> {
+    artifact "Arquivos Estáticos Frontend\n(+ Chart.js local)" as StaticFE
+  }
+  node "Ambiente Python 3.12+ (Waitress / Gunicorn)" <<executionEnvironment>> {
+    artifact "Backend Django 5.2 + DRF\n(:8000)" as Backend
+  }
+  node "SGBD PostgreSQL 16" <<executionEnvironment>> {
+    database "Banco sigdei\n(:5432)" as PG
+  }
+  node "Serviço Ollama Local" <<executionEnvironment>> {
+    artifact "qwen2.5:1.5b" as Qwen
+    artifact "llama3.2:3b" as Llama
+  }
+  storage "Backups (.dump + .sha256)" as Backups
+}
+
+Browser --> StaticFE : HTTPS (443) / HTTP LAN
+Browser --> Backend : REST + JWT via Proxy
+Backend --> PG : psycopg3 (127.0.0.1:5432)
+Backend --> Qwen : HTTP Local (127.0.0.1:11434)
+Backend --> Llama : HTTP Local (127.0.0.1:11434)
+PG ..> Backups : pg_dump -Fc
+@enduml

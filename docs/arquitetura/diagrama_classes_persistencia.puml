@@ -1,0 +1,182 @@
+@startuml SIGDEI_Classes_Persistencia
+title SIGDEI — Diagrama de Classes de Persistência e Contratos da Fundação (Parte 2)
+skinparam classAttributeIconSize 0
+
+package "users.models" {
+  enum NivelAcesso {
+    SECRETARIO
+    GESTOR
+    COLABORADOR
+  }
+
+  class Users {
+    +id_usuario: int
+    +matricula: str
+    +nome: str
+    +funcao: str | None
+    +nivel_acesso: NivelAcesso
+    +primeiro_acesso: bool
+    +pergunta_seguranca: str | None
+    +ativo: bool
+    +clean() : void
+  }
+}
+
+package "sector.domain.validation_specs (Composite)" {
+  interface DeclarativeSpecNode <<Protocol>> {
+    +to_dict() : dict
+  }
+  class LeafConditionSpec implements DeclarativeSpecNode {
+    +field: str
+    +op: str
+    +value: Any
+  }
+  class CompositeConditionSpec implements DeclarativeSpecNode {
+    +combinator: str
+    +children: tuple<DeclarativeSpecNode>
+  }
+  class LeafValidationSpec implements DeclarativeSpecNode {
+    +op: str
+    +value: Any
+    +field: str | None
+  }
+  class CompositeValidationSpec implements DeclarativeSpecNode {
+    +combinator: str
+    +children: tuple<DeclarativeSpecNode>
+  }
+}
+
+package "sector.domain.indicator_contracts (Strategy Prep)" {
+  enum EscopoIndicador {
+    SETORIAL
+    CRUZADO
+  }
+  enum TipoDadoIndicador {
+    NUMERO
+    TEMPO_MINUTOS
+    TEMPO_DIAS
+    PORCENTAGEM
+  }
+  enum TipoGraficoIndicador {
+    BARRAS
+    LINHA
+    DONUT
+  }
+}
+
+package "sector.models" {
+  class Sector {
+    +id_setor: int
+    +codigo: str
+    +nome: str
+    +ativo: bool
+    +escopo_reduzido: bool
+    +possui_indicadores_proprios: bool
+    +participa_fomento_cruzado: bool
+    +requer_sigilo_cnpj: bool
+    +clean() : void
+  }
+
+  class OcupacaoCBO {
+    +id_ocupacao: int
+    +codigo: str
+    +titulo: str
+    +familia: str
+    +ativo: bool
+  }
+
+  class Empresa {
+    +id: int
+    +cnpj: str
+    +razao_social: str
+    +ramo_atividade: str
+    +clean() : void
+  }
+
+  class Atendimento {
+    +id: int
+    +data_atendimento: date
+    +desfecho: str
+    +clean() : void
+  }
+
+  class CampoSetor {
+    +id_campo: int
+    +codigo: str
+    +nome: str
+    +tipo_dado: str
+    +obrigatorio: bool
+    +automatico: bool
+    +condicao_obrigatoria: dict | None
+    +validacao: dict | None
+    +dominio_valores: list | dict | None
+    +ordem: int
+    +ativo: bool
+    +clean() : void
+  }
+
+  class ValorCampoAtendimento {
+    +id: int
+    +valor_texto: str | None
+    +valor_inteiro: int | None
+    +valor_decimal: Decimal | None
+    +valor_data: date | None
+    +valor_booleano: bool | None
+    +valor_nativo : Any
+    +clean() : void
+  }
+
+  class Indicador {
+    +id_indicador: int
+    +codigo: str
+    +nome: str
+    +escopo: EscopoIndicador
+    +tipo_dado: TipoDadoIndicador
+    +unidade: str
+    +formula_descricao: str
+    +view_origem: str
+    +view_implementada: bool
+    +ativo: bool
+    +tipo_grafico : TipoGraficoIndicador
+    +clean() : void
+  }
+
+  class ConfiguracaoIndicadorSetor {
+    +id_configuracao: int
+    +exibir: bool
+    +ordem: int
+    +clean() : void
+  }
+
+  class AuditoriaConsultaIA {
+    +id_auditoria: int
+    +pergunta: str
+    +resposta: str
+    +periodo_inicio: date | None
+    +periodo_fim: date | None
+    +views_consultadas: list<str>
+    +modelo_roteador: str
+    +modelo_resposta: str
+    +latencia_ms: int | None
+    +sucesso: bool
+  }
+}
+
+Users "*" --> "0..1" Sector : id_setor
+Atendimento "*" --> "1" Users : colaborador
+Atendimento "*" --> "1" Sector : setor
+Atendimento "*" --> "1" Empresa : empresa
+CampoSetor "*" --> "1" Sector : setor
+CampoSetor ..> DeclarativeSpecNode : valida JSON com
+ValorCampoAtendimento "*" --> "1" Atendimento : atendimento
+ValorCampoAtendimento "*" --> "1" CampoSetor : campo
+ValorCampoAtendimento "*" --> "0..1" OcupacaoCBO : valor_cbo
+Indicador "*" --> "0..1" Sector : id_setor
+Indicador --> EscopoIndicador
+Indicador --> TipoDadoIndicador
+ConfiguracaoIndicadorSetor "*" --> "1" Sector : setor
+ConfiguracaoIndicadorSetor "*" --> "1" Indicador : indicador
+ConfiguracaoIndicadorSetor "*" --> "0..1" Users : atualizado_por
+AuditoriaConsultaIA "*" --> "1" Users : usuario
+AuditoriaConsultaIA "*" --> "0..1" Sector : setor_contexto
+@enduml

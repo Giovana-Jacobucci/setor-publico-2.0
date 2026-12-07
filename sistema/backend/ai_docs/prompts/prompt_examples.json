@@ -1,0 +1,32 @@
+[
+  {
+    "pergunta": "Quanto foi liberado em crédito pelo Banco do Povo este mês?",
+    "saida": {
+      "intencao": "CONSULTAR_INDICADOR",
+      "funcao": "consultar_indicador",
+      "parametros": {"codigo_indicador": "BP-I1", "periodo_relativo": "MES_ATUAL"},
+      "necessita_esclarecimento": false,
+      "pergunta_esclarecimento": null
+    }
+  },
+  {
+    "pergunta": "Quantas empresas passaram por SEBRAE, Banco do Povo e PAT?",
+    "saida": {
+      "intencao": "CONSULTAR_INDICADOR",
+      "funcao": "consultar_indicador",
+      "parametros": {"codigo_indicador": "IC-03"},
+      "necessita_esclarecimento": false,
+      "pergunta_esclarecimento": null
+    }
+  },
+  {
+    "pergunta": "Crie um novo usuário para mim.",
+    "saida": {
+      "intencao": "FORA_DO_ESCOPO",
+      "funcao": null,
+      "parametros": {},
+      "necessita_esclarecimento": false,
+      "pergunta_esclarecimento": null
+    }
+  }
+]

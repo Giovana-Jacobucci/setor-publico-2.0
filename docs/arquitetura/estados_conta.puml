@@ -1,0 +1,11 @@
+@startuml estados_conta
+title SIGDEI — Máquina de Estados da Conta de Usuário
+[*] --> PendentePrimeiroAcesso : Cadastro pelo Secretário\n(ativo=true, primeiro_acesso=true)
+PendentePrimeiroAcesso --> Ativa : Conclui 1º Acesso\n(define senha forte + pergunta/resposta)
+Ativa --> BloqueadaTemporariamente : Excesso de falhas no login/recuperação
+BloqueadaTemporariamente --> Ativa : Fim do tempo de bloqueio
+Ativa --> Desativada : Desativação lógica pelo Secretário\n(ativo=false, token_version+1, sessões revogadas)
+PendentePrimeiroAcesso --> Desativada : Desativação lógica pelo Secretário
+Desativada --> Ativa : Reativação pelo Secretário
+Desativada --> [*] : Exclusão física (se sem vínculos)
+@enduml

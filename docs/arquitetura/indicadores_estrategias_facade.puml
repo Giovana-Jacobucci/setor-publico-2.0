@@ -1,0 +1,36 @@
+@startuml indicadores_estrategias_facade
+title SIGDEI — Padrão Strategy e Façade de Indicadores (Parte 5)
+skinparam classAttributeIconSize 0
+
+class IndicatorFacade <<Facade>> {
+  +get_indicator(user, codigo, inicio, fim)
+  +get_sector_indicators(user, setor, inicio, fim)
+  +get_cross_indicators(user, inicio, fim)
+  +get_evolution(user, codigo, inicio, fim, granularidade)
+  +compare_periods(user, codigo, periodo_a, periodo_b)
+  +get_cross_trails(user, codigo, inicio, fim)
+}
+
+interface IndicatorStrategy <<Strategy>> {
+  +calculate(context: IndicatorContext, query_port: IndicatorQueryPort): IndicatorResult
+}
+
+interface IndicatorQueryPort <<DIP>> {
+  +fetch_scalar_metrics(sql, params)
+  +fetch_grouped_metrics(sql, params)
+}
+
+class PostgresIndicatorQueryPort
+class IndicatorEvolutionService
+class IndicatorComparisonService
+class IndicatorConfigurationService
+class CrossIndicatorTrailService
+
+IndicatorQueryPort <|.. PostgresIndicatorQueryPort
+IndicatorFacade --> IndicatorStrategy
+IndicatorFacade --> IndicatorQueryPort
+IndicatorFacade --> IndicatorEvolutionService
+IndicatorFacade --> IndicatorComparisonService
+IndicatorFacade --> IndicatorConfigurationService
+IndicatorFacade --> CrossIndicatorTrailService
+@enduml

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações da Conta | SIGDEI</title>
+    <link rel="stylesheet" href="assets/css/style.css?v=20261125">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 2rem; }
+        .config-section { padding: 2rem; }
+        .readonly-field { background: rgba(255,255,255,0.04) !important; color: var(--text-muted) !important; cursor: not-allowed; }
+        .password-help { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem; display: block; line-height: 1.4; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="sidebar-logo" style="display:flex;align-items:center;gap:10px;">
+            <img src="assets/img/logo_prefeitura.png" alt="Logo Prefeitura de Iracemápolis" style="height:35px;">
+            <span>SIGDEI</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Painel de Controle</a></li>
+            <li><a href="indicadores.html" class="nav-link"><i class="fa-solid fa-chart-bar"></i> Indicadores</a></li>
+            <li><a href="atendimentos.html" class="nav-link"><i class="fa-solid fa-building"></i> Atendimentos</a></li>
+            <li id="menu-usuarios" style="display:none;"><a href="usuarios.html" class="nav-link"><i class="fa-solid fa-users"></i> Usuários</a></li>
+            <li><a href="configuracoes.html" class="nav-link active"><i class="fa-solid fa-gear"></i> Configurações</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <header class="header glass" style="padding:1rem 2rem; border-radius:12px; margin-bottom:2rem;">
+            <h2 class="page-title">Configurações da Conta</h2>
+            <div class="user-profile">
+                <div class="user-info" style="text-align:right;">
+                    <h4 id="user-name">Carregando...</h4>
+                    <p id="user-role">Carregando...</p>
+                </div>
+                <div id="user-avatar" style="width:40px;height:40px;border-radius:50%;background:var(--primary-color);display:flex;align-items:center;justify-content:center;font-weight:bold;">-</div>
+                <a href="#" id="logout-btn" title="Sair" aria-label="Sair" style="color:var(--text-muted);margin-left:1rem;"><i class="fa-solid fa-right-from-bracket"></i></a>
+            </div>
+        </header>
+
+        <div id="alert-box" class="alert" style="display:none;" role="alert"></div>
+
+        <div class="config-grid">
+            <section class="glass config-section">
+                <h3 style="margin-bottom:1.5rem;"><i class="fa-solid fa-id-card"></i> Meu Cadastro</h3>
+                <form id="form-perfil">
+                    <div class="form-group">
+                        <label class="form-label" for="matricula">Matrícula</label>
+                        <input type="text" id="matricula" class="form-control readonly-field" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="nome_usuario">Nome Completo</label>
+                        <input type="text" id="nome_usuario" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="funcao">Função</label>
+                        <input type="text" id="funcao" class="form-control">
+                    </div>
+                    <div class="grid-form">
+                        <div class="form-group">
+                            <label class="form-label" for="nome_setor">Setor</label>
+                            <input type="text" id="nome_setor" class="form-control readonly-field" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="nivel_acesso">Nível de Acesso</label>
+                            <input type="text" id="nivel_acesso" class="form-control readonly-field" readonly>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="btn-salvar-perfil"><i class="fa-solid fa-save"></i> Atualizar Dados</button>
+                </form>
+            </section>
+
+            <section class="glass config-section">
+                <h3 style="margin-bottom:1.5rem;"><i class="fa-solid fa-lock"></i> Alterar Senha</h3>
+                <form id="form-senha">
+                    <div class="form-group">
+                        <label class="form-label" for="senha_atual">Senha Atual</label>
+                        <input type="password" id="senha_atual" class="form-control" autocomplete="current-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="nova_senha">Nova Senha</label>
+                        <input type="password" id="nova_senha" class="form-control" autocomplete="new-password" required>
+                        <span class="password-help">Mínimo 6 caracteres, com letra maiúscula, minúscula, número e caractere especial.</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="confirmar_senha">Confirmar Nova Senha</label>
+                        <input type="password" id="confirmar_senha" class="form-control" autocomplete="new-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="btn-alterar-senha"><i class="fa-solid fa-key"></i> Alterar Senha</button>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script src="assets/js/api-client.js"></script>
+<script>
+let user = window.SIGDEI_API.requireAuth();
+
+function preencherDados(u) {
+    if (!u) return;
+    document.getElementById('user-name').textContent = u.nome || '';
+    document.getElementById('user-role').textContent = u.nivel_acesso || '';
+    document.getElementById('user-avatar').textContent = u.nome ? u.nome.charAt(0).toUpperCase() : '?';
+    document.getElementById('menu-usuarios').style.display = ['Secretário', 'Gestor'].includes(u.nivel_acesso) ? 'block' : 'none';
+    document.getElementById('matricula').value = u.matricula || '';
+    document.getElementById('nome_usuario').value = u.nome || '';
+    document.getElementById('funcao').value = u.funcao || '';
+    document.getElementById('nivel_acesso').value = u.nivel_acesso || '';
+    document.getElementById('nome_setor').value = u.nome_setor || (u.nivel_acesso === 'Secretário' ? 'Departamento (Todos os Setores)' : 'Não informado');
+}
+
+function mostrarAlerta(mensagem, erro = false) {
+    const box = document.getElementById('alert-box');
+    box.className = erro ? 'alert alert-error' : 'alert alert-success';
+    box.textContent = mensagem;
+    box.style.display = 'block';
+    setTimeout(() => { box.style.display = 'none'; }, 4500);
+}
+
+async function sincronizarPerfil() {
+    if (!user) return;
+    preencherDados(user);
+    try {
+        const res = await window.SIGDEI_API.apiFetch('/usuarios/me/');
+        if (res.ok) {
+            user = await res.json();
+            window.SIGDEI_API.saveSession({ user });
+            preencherDados(user);
+        }
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+document.getElementById('logout-btn').addEventListener('click', (event) => {
+    event.preventDefault();
+    window.SIGDEI_API.logout(false);
+});
+
+let salvandoPerfil = false;
+document.getElementById('form-perfil').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (salvandoPerfil || !user) return;
+    const btn = document.getElementById('btn-salvar-perfil');
+    salvandoPerfil = true;
+    btn.disabled = true;
+
+    const body = {
+        nome: document.getElementById('nome_usuario').value.trim(),
+        funcao: document.getElementById('funcao').value.trim(),
+    };
+
+    try {
+        const response = await window.SIGDEI_API.apiFetch(`/usuarios/${user.id_usuario}/`, {
+            method: 'PATCH',
+            body: JSON.stringify(body),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            mostrarAlerta(window.SIGDEI_API.formatError(data, 'Não foi possível atualizar o perfil.'), true);
+            return;
+        }
+        user = { ...user, nome: data.nome || body.nome, funcao: data.funcao || body.funcao };
+        window.SIGDEI_API.saveSession({ user });
+        preencherDados(user);
+        mostrarAlerta('Perfil atualizado com sucesso!');
+    } catch (error) {
+        console.error(error);
+        mostrarAlerta('Erro ao conectar com o servidor.', true);
+    } finally {
+        salvandoPerfil = false;
+        btn.disabled = false;
+    }
+});
+
+let alterandoSenha = false;
+document.getElementById('form-senha').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (alterandoSenha) return;
+
+    const senhaAtual = document.getElementById('senha_atual').value;
+    const novaSenha = document.getElementById('nova_senha').value;
+    const confirmarSenha = document.getElementById('confirmar_senha').value;
+
+    if (novaSenha !== confirmarSenha) {
+        mostrarAlerta('As novas senhas não coincidem.', true);
+        return;
+    }
+
+    const btn = document.getElementById('btn-alterar-senha');
+    alterandoSenha = true;
+    btn.disabled = true;
+
+    try {
+        const response = await window.SIGDEI_API.apiFetch('/usuarios/alterar-senha/', {
+            method: 'POST',
+            body: JSON.stringify({
+                senha_atual: senhaAtual,
+                nova_senha: novaSenha,
+                confirmar_nova_senha: confirmarSenha,
+            }),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            mostrarAlerta(window.SIGDEI_API.formatError(data, 'Não foi possível alterar a senha.'), true);
+            return;
+        }
+        window.SIGDEI_API.saveSession(data);
+        event.target.reset();
+        mostrarAlerta('Senha alterada com sucesso! Sessões anteriores foram encerradas.');
+    } catch (error) {
+        console.error(error);
+        mostrarAlerta('Erro ao conectar com o servidor.', true);
+    } finally {
+        alterandoSenha = false;
+        btn.disabled = false;
+    }
+});
+
+sincronizarPerfil();
+</script>
+</body>
+</html>

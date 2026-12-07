@@ -1,0 +1,19 @@
+@startuml sequencia_indicadores_cruzados
+title SIGDEI — Sequência de Consulta a Indicadores Cruzados e Trilhas (Parte 5)
+actor GestorOuSecretario
+participant API_REST
+participant IndicatorFacade
+participant CrossStrategy
+participant PostgresIndicatorQueryPort
+database PostgreSQL_Views
+
+GestorOuSecretario -> API_REST: GET /api/v1/indicadores-cruzados/IC-01/?data_inicio=...&data_fim=...
+API_REST -> IndicatorFacade: get_indicator(user, "IC-01", inicio, fim)
+IndicatorFacade -> IndicatorFacade: Valida período + can_access_cross_indicators(user)
+IndicatorFacade -> CrossStrategy: calculate(context, query_port)
+CrossStrategy -> PostgresIndicatorQueryPort: SQL parametrizado em vw_ind_fomento_eventos
+PostgresIndicatorQueryPort -> PostgreSQL_Views: SELECT COUNT(DISTINCT ...) WHERE EXISTS (...)
+PostgreSQL_Views --> PostgresIndicatorQueryPort: Numerador e Denominador (sem PROCON)
+CrossStrategy --> IndicatorFacade: IndicatorResult padronizado
+IndicatorFacade --> API_REST: 200 OK JSON (valor, numerador, denominador, fonte, status)
+@enduml

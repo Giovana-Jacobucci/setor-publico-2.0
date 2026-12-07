@@ -1,0 +1,19 @@
+@startuml sequencia_primeiro_acesso
+title SIGDEI — Sequência de Primeiro Acesso Obrigatório
+actor Servidor
+participant Frontend
+participant API
+participant FirstAccessService
+participant PasswordRule
+participant PostgreSQL
+
+Servidor -> Frontend: Faz login com primeiro_acesso=true
+Frontend -> Frontend: Redireciona para primeiro-acesso.html
+Servidor -> Frontend: Informa nova_senha, pergunta e resposta
+Frontend -> API: POST /api/v1/usuarios/primeiro-acesso/
+API -> FirstAccessService: complete_first_access(...)
+FirstAccessService -> PasswordRule: validate(nova_senha, user)
+FirstAccessService -> PostgreSQL: Atualiza senha_hash, pergunta, resposta_hash, primeiro_acesso=false, token_version+1
+FirstAccessService -> PostgreSQL: Revoga sessões antigas + AuditoriaSeguranca(PRIMEIRO_ACESSO_CONCLUIDO)
+API --> Frontend: 200 {detail, tokens renovados ou redirecionamento}
+@enduml

@@ -1,0 +1,16 @@
+[Unit]
+Description=SIGDEI Backend (Django + Gunicorn)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=sigdei
+Group=sigdei
+WorkingDirectory=/opt/sigdei/sistema/backend
+EnvironmentFile=/opt/sigdei/.env
+ExecStart=/opt/sigdei/.venv/bin/gunicorn app.wsgi:application --bind 127.0.0.1:8000 --workers 2 --threads 4 --timeout 120
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

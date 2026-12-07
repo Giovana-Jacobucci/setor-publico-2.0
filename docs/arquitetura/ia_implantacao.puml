@@ -1,0 +1,16 @@
+@startuml ia_implantacao
+title SIGDEI — Arquitetura de Implantação Local (PostgreSQL + Django + Ollama)
+node "Estação / Servidor Local (Windows/Linux)" {
+  component "Frontend Estático\n(HTML5 / CSS3 / JS)" as FE
+  component "Backend Django 5.2 + DRF\n(:8000)" as BE
+  database "PostgreSQL 16\n(:5432, DB: sigdei)" as PG
+  component "Ollama 0.40+\n(:11434)" as OLL {
+    artifact "qwen2.5:1.5b\n(Roteador JSON)"
+    artifact "llama3.2:3b\n(Gerador PT-BR)"
+  }
+}
+
+FE --> BE : HTTP REST + JWT
+BE --> PG : psycopg3 (Views, ORM, Auditoria)
+BE --> OLL : HTTP Local (BoundedSemaphore=1)
+@enduml

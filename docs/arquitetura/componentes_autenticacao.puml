@@ -1,0 +1,36 @@
+@startuml componentes_autenticacao
+title SIGDEI — Diagrama de Componentes de Segurança e Autorização
+package "Frontend Estático (HTML/JS)" {
+  [api-client.js]
+  [app-shell.js]
+  [Telas de Auth e Usuários]
+}
+
+package "Backend Django / DRF" {
+  [CustomJWTAuthentication]
+  [Permissions & Policies (Strategy)]
+  [AuthenticationFacade]
+  [PasswordRecoveryFacade]
+  [UserService & FirstAccessService]
+  [AuditService & RateLimitService]
+}
+
+database "PostgreSQL 16 (sigdei)" {
+  [users]
+  [sessoes_usuario]
+  [tokens_recuperacao_senha]
+  [controle_tentativas_seguranca]
+  [auditoria_seguranca]
+}
+
+[Telas de Auth e Usuários] --> [api-client.js]
+[api-client.js] --> [CustomJWTAuthentication] : Bearer JWT
+[CustomJWTAuthentication] --> [Permissions & Policies (Strategy)]
+[Permissions & Policies (Strategy)] --> [AuthenticationFacade]
+[Permissions & Policies (Strategy)] --> [PasswordRecoveryFacade]
+[Permissions & Policies (Strategy)] --> [UserService & FirstAccessService]
+[AuthenticationFacade] --> [AuditService & RateLimitService]
+[PasswordRecoveryFacade] --> [AuditService & RateLimitService]
+[UserService & FirstAccessService] --> [AuditService & RateLimitService]
+[AuditService & RateLimitService] --> [PostgreSQL 16 (sigdei)]
+@enduml

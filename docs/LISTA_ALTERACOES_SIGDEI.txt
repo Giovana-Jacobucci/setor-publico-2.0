@@ -1,0 +1,65 @@
+LISTA DE ALTERACOES DO SIGDEI (PARTE 1 ATE O ESTADO ATUAL)
+==========================================================
+
+PARTE 1 - AUDITORIA E ARQUITETURA
+- Auditoria do codigo legado frente ao Template_4_entrega_rev18-11.docx.
+- Definicao da arquitetura em camadas, SOLID e padroes GoF.
+- Criacao dos documentos de arquitetura, escopo, rastreabilidade, progresso, decisoes e pendencias em docs/.
+
+PARTE 2 - POSTGRESQL E MODELAGEM DE DADOS
+- Migracao definitiva de SQLite para PostgreSQL 16 (banco sigdei, role sigdei_app sem superusuario).
+- Remocao de modulos e campos fora do escopo: projetos, tarefas, oficios, atividades manuais, HistoricoSenhas, visao_estrategica, CPF, CEP, bairro, numero, duracao generica, RAG/LlamaIndex e n8n.
+- Criacao das tabelas de dominio com constraints CHECK/UNIQUE/FK PROTECT e trigger de setor no PostgreSQL.
+- Criacao do comando idempotente seed_initial (4 setores, 20 CBOs, 14 ramos, 4 desfechos, 32 campos setoriais, 30 indicadores e 26 vinculos).
+
+PARTE 3 - AUTENTICACAO, USUARIOS, PERMISSOES E SEGURANCA
+- Consolidacao nos 3 perfis oficiais: Secretario, Gestor e Colaborador (removido Administrador).
+- Login por matricula com JWT, hash bcrypt, controle de sessoes, logout com revogacao real e rate limiting (429).
+- Politica de senha forte, primeiro acesso obrigatorio e recuperacao de senha em 3 etapas com token de uso unico.
+- Gestao de usuarios por perfil, inativacao logica preservando atendimentos e comando bootstrap_secretario.
+- Criacao de api-client.js e integracao das telas de login, primeiro acesso, recuperacao, usuarios e configuracoes.
+
+PARTE 4 - EMPRESAS, CNPJ, ATENDIMENTOS E REGRAS SETORIAIS
+- Validacao oficial de CNPJ numerico e alfanumerico (modulo 11).
+- Cadastro automatico de empresa no primeiro atendimento com protecao contra concorrencia.
+- Historico compartilhado entre setores de fomento e sigilo estrito de registros do PROCON.
+- Formulario dinamico unico configuravel (Banco do Povo BP01-BP12, PAT PT01-PT11, SEBRAE SB01-SB09, PROCON PC01).
+- Chave de idempotencia contra clique duplo e eventos pos-commit (Observer).
+
+PARTE 5 - INDICADORES E VIEWS POSTGRESQL
+- Criacao das 4 views SQL no PostgreSQL: vw_ind_bp_base, vw_ind_pat_base, vw_ind_sebrae_base e vw_ind_fomento_eventos (excluindo PROCON).
+- Implementacao do IndicatorFacade como fonte unica para os 26 indicadores setoriais e 4 cruzados (IC-01 a IC-04).
+- Servicos de evolucao temporal, comparacao de periodos, configuracao de painel (RF11/RF12), trilhas (RF34) e versao para atualizacao automatica.
+
+PARTE 6 - FRONTEND, DASHBOARDS, GRAFICOS E RELATORIOS PDF
+- Inclusao do Chart.js local (sem CDN) com estrategias de graficos (barras, linha e donut).
+- Atualizacao dos dashboards setoriais, painel cruzado e interface operacional reduzida do PROCON.
+- Criacao do modulo reports com geracao de relatorios PDF no backend via ReportLab (Builder + Facade).
+
+PARTE 7 - INTELIGENCIA ARTIFICIAL E ASSISTENTE GAFIA
+- Integracao local com Ollama usando qwen2.5:1.5b (roteador JSON) e llama3.2:3b (gerador PT-BR).
+- Orquestracao 100% Python (sem n8n), lista fechada de 8 ferramentas sobre o IndicatorFacade (incluindo projecao estatistica por regressao linear).
+- Suporte a previsoes (FAZER_PREVISAO) e perguntas gerais/analiticas (PERGUNTA_GERAL) com resumo oficial do periodo.
+- Pre-filtro deterministico contra SQL injection, prompt injection e vazamento do PROCON, validacao anti-alucinacao, contingencia offline e auditoria em AuditoriaConsultaIA.
+
+PARTE 8 - AUDITORIA, TESTES E QUALIDADE
+- Adicao de reportlab e requests ao sistema/backend/requirements.txt (DEF-01).
+- Inclusao do app reports no workflow de CI .github/workflows/django.yml (DEF-02).
+- Adicao de :focus-visible no CSS global para acessibilidade (DEF-03).
+- Correcao do fallback de roteamento e execucao do pre-filtro de seguranca antes do LLM (DEF-04 e DEF-05).
+- Criacao de testes de concorrencia real no PostgreSQL, invariancia do PROCON, consistencia API/Facade/Tool/PDF e avaliacao real com 22 cenarios no Ollama.
+
+PARTE 9 - IMPLANTACAO, INFRAESTRUTURA E ENTREGA (1.0.0-rc.1)
+- Criacao dos endpoints de saude /health/live/ e /health/ready/.
+- Criacao do comando seed_demo (idempotente e bloqueado em producao).
+- Criacao de scripts Windows e Linux: instalacao, start, stop, status, diagnostico, banco, backup (pg_dump + SHA-256), restauracao (testada em banco isolado) e empacotamento (sigdei-1.0.0-rc.1.zip).
+- Templates de producao (Waitress/Gunicorn, systemd, Caddy, Nginx), VERSION, CHANGELOG.md, README.md e manuais completos.
+
+AJUSTES FINAIS POS-PARTE 9
+- Ajuste do hash bcrypt no seed_demo e compatibilidade dupla no login (authentication_service.py).
+- Expansao do seed_demo para 5 empresas ficticias (incluindo CNPJ alfanumerico) entre jan e nov/2026.
+- Unificacao de Frontend + Backend em uma unica porta local: http://127.0.0.1:8000/.
+- Adicao de api.request() no api-client.js para corrigir envio de perguntas no assistente.
+- Reformulacao da tela do Assistente GAFIA no estilo Analista de Dados (2 colunas, seletor de modelos, pilulas rapidas, periodo automatico e keep_alive no Ollama).
+- Adicao de suporte opcional a APIs em nuvem (Google Gemini, OpenAI e Anthropic Claude) via cloud_adapter.py, endpoint /api/v1/assistente/provedores/ e modal de chaves na interface.
+- Geracao do PDF tecnico RELATORIO_MUDANCAS_IA_CLOUD_SIGDEI.pdf.

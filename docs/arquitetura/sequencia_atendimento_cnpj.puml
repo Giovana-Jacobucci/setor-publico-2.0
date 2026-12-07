@@ -1,0 +1,28 @@
+@startuml sequencia_atendimento_cnpj
+title SIGDEI — Sequência: Consulta CNPJ, Registro Transacional e Histórico Compartilhado
+actor Servidor
+participant Frontend
+participant CompanyLookupView
+participant AttendanceListCreateView
+participant BaseAttendanceProcessor
+participant CompanyService
+participant PostgreSQL
+participant DomainEventBus
+
+Servidor -> Frontend: Informa CNPJ (numérico ou alfanumérico)
+Frontend -> CompanyLookupView: GET /api/v1/empresas/consultar/?cnpj=...
+CompanyLookupView -> CompanyService: lookup_by_cnpj(user, cnpj)
+CompanyService -> PostgreSQL: SELECT Empresa + Atendimentos (exclui PROCON se não autorizado)
+CompanyLookupView --> Frontend: {encontrada, empresa, aviso_outros_setores, historico_resumido}
+
+Servidor -> Frontend: Preenche núcleo comum + campos dinâmicos
+Frontend -> AttendanceListCreateView: POST /api/v1/atendimentos/ (Idempotency-Key)
+AttendanceListCreateView -> BaseAttendanceProcessor: process(AttendanceCommand)
+BaseAttendanceProcessor -> BaseAttendanceProcessor: Valida ator, setor, núcleo comum, CNPJ, Composite, Strategy
+BaseAttendanceProcessor -> PostgreSQL: BEGIN transaction.atomic()
+BaseAttendanceProcessor -> CompanyService: resolve_or_create_in_transaction()
+BaseAttendanceProcessor -> PostgreSQL: INSERT Atendimento + ValorCampoAtendimento + AuditoriaSeguranca
+BaseAttendanceProcessor -> PostgreSQL: COMMIT
+PostgreSQL -> DomainEventBus: on_commit -> publish(AttendanceRegistered)
+AttendanceListCreateView --> Frontend: 201 Created {atendimento, aviso_outros_setores}
+@enduml

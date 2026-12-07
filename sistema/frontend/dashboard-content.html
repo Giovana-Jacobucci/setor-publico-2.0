@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Controle | SIGDEI</title>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261125">
+  <style>
+    .dash-wrap { max-width: 1200px; margin: 0 auto; padding: 20px 18px 48px; }
+    .dash-hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .dash-panel { background: #fff; border: 1px solid #d7e1e9; border-radius: 14px; padding: 18px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(15,58,99,.05); color: #0f172a; }
+    .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-card { background: #fff; border: 1px solid #d7e1e9; border-radius: 12px; padding: 16px; color: #0f172a; }
+    .badge-code { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: .78rem; font-weight: 700; background: #fef3c7; color: #92400e; }
+    .kpi-title { margin: 8px 0 4px; font-size: .95rem; color: #334155; }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; color: #0f3a63; }
+    .kpi-meta { font-size: .82rem; color: #64748b; margin-top: 6px; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .chart-card { background: #fff; border: 1px solid #d7e1e9; border-radius: 12px; padding: 16px; color: #0f172a; }
+    .chart-card h4 { margin: 0 0 10px; font-size: 1rem; color: #0f3a63; }
+    .chart-canvas-wrap { position: relative; height: 240px; }
+    .chart-note { font-size: .82rem; color: #64748b; margin: 8px 0 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; color: #0f3a63; font-weight: 700; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="dash-wrap">
+    <header class="dash-panel dash-hero">
+      <div>
+        <h1 id="welcome-msg" style="margin:0 0 4px; color:#0f3a63;">Painel de Controle</h1>
+        <p id="welcome-subtitle" style="margin:0; color:#475467;" hidden></p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="atendimentos.html" class="btn btn-primary" style="text-decoration:none;">Novo Atendimento</a>
+        <button id="btn-export-pdf" type="button" class="btn" style="background:#0f3a63; color:#fff;">Exportar PDF</button>
+      </div>
+    </header>
+
+    <section id="procon-operational-box" class="dash-panel" hidden>
+      <h2 style="margin-top:0; color:#0f3a63;">Operação PROCON</h2>
+      <p>O PROCON não possui indicadores setoriais próprios. Utilize o menu <strong>Atendimentos</strong> para registrar e consultar reclamações autorizadas.</p>
+    </section>
+
+    <div id="sector-dashboard-content" hidden>
+      <section class="dash-panel" aria-label="Filtros do dashboard">
+        <form id="form-filtro" class="filters-grid">
+          <div id="sector-filter-wrap" class="form-group" style="margin:0;" hidden>
+            <label for="filter_setor" class="form-label">Setor</label>
+            <select id="filter_setor" class="form-control"></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="quick-period-select" class="form-label">Período Rápido</label>
+            <select id="quick-period-select" class="form-control">
+              <option value="mes_atual">Mês atual</option>
+              <option value="mes_anterior">Mês anterior</option>
+              <option value="ano_atual">Ano atual</option>
+              <option value="personalizado">Personalizado</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="filter_data_inicio" class="form-label">Data Inicial</label>
+            <input id="filter_data_inicio" type="date" class="form-control" required>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label for="filter_data_final" class="form-label">Data Final</label>
+            <input id="filter_data_final" type="date" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Aplicar Filtros</button>
+        </form>
+        <p id="dashboard-status" role="status" style="margin:10px 0 0; font-size:.88rem; color:#475467;">Carregando...</p>
+      </section>
+
+      <section id="kpi-cards-grid" class="kpi-grid" aria-label="Cards de indicadores"></section>
+      <section id="charts-grid" class="charts-grid" aria-label="Gráficos dos indicadores"></section>
+
+      <section class="dash-panel" aria-label="Evolução anual">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <h2 style="margin:0; font-size:1.1rem; color:#0f3a63;">Evolução Temporal no Período</h2>
+          <select id="evolution-indicator-select" class="form-control" style="max-width:340px;" aria-label="Indicador para evolução"></select>
+        </div>
+        <div class="chart-canvas-wrap"><canvas id="evolution-chart-canvas"></canvas></div>
+      </section>
+
+      <section class="dash-panel" aria-label="Detalhamento em tabela">
+        <h2 style="margin:0 0 12px; font-size:1.1rem; color:#0f3a63;">Detalhamento Tabular dos Indicadores</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Indicador</th>
+                <th>Resultado</th>
+                <th>Numerador</th>
+                <th>Denominador</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="indicators-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="assets/vendor/chart.umd.min.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/core/formatters.js"></script>
+  <script src="assets/js/core/events.js"></script>
+  <script src="assets/js/charts/chart-adapter.js"></script>
+  <script src="assets/js/charts/chart-strategies.js"></script>
+  <script src="assets/js/pages/dashboard.js"></script>
+</body>
+</html>

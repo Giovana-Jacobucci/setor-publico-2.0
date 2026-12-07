@@ -1,0 +1,15 @@
+# Template Caddy para HTTPS na rede interna da Prefeitura (substituir pelo domínio interno autorizado)
+sigdei.iracemapolis.local {
+    tls internal
+
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8000
+    }
+    handle /health/* {
+        reverse_proxy 127.0.0.1:8000
+    }
+    handle {
+        root * /opt/sigdei/sistema/frontend
+        file_server
+    }
+}

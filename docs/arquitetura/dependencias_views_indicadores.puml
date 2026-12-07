@@ -1,0 +1,36 @@
+@startuml dependencias_views_indicadores
+title SIGDEI — Dependências entre Tabelas, Views PostgreSQL e Serviços (Parte 5)
+package "Tabelas PostgreSQL" {
+  [atendimentos]
+  [empresas]
+  [setores]
+  [campos_setor]
+  [valores_campos_atendimento]
+  [ocupacoes_cbo]
+}
+
+package "Views SQL Tipadas" {
+  [vw_ind_bp_base]
+  [vw_ind_pat_base]
+  [vw_ind_sebrae_base]
+  [vw_ind_fomento_eventos]
+}
+
+package "Camada de Aplicação (Fonte Única)" {
+  [PostgresIndicatorQueryPort]
+  [IndicatorFacade]
+}
+
+[atendimentos] --> [vw_ind_bp_base]
+[valores_campos_atendimento] --> [vw_ind_bp_base]
+[atendimentos] --> [vw_ind_pat_base]
+[ocupacoes_cbo] --> [vw_ind_pat_base]
+[atendimentos] --> [vw_ind_sebrae_base]
+[atendimentos] --> [vw_ind_fomento_eventos]
+[empresas] --> [vw_ind_fomento_eventos]
+[vw_ind_bp_base] --> [PostgresIndicatorQueryPort]
+[vw_ind_pat_base] --> [PostgresIndicatorQueryPort]
+[vw_ind_sebrae_base] --> [PostgresIndicatorQueryPort]
+[vw_ind_fomento_eventos] --> [PostgresIndicatorQueryPort]
+[PostgresIndicatorQueryPort] --> [IndicatorFacade]
+@enduml

@@ -1,0 +1,48 @@
+@startuml validacao_composite_eventos
+title SIGDEI — Composite de Validação e Observer Pós-Commit (Parte 4)
+skinparam classAttributeIconSize 0
+
+interface ValidationRule <<Composite>> {
+  +validate(context: ValidationContext): ValidationResult
+}
+
+class RequiredFieldRule
+class AllowedValuesRule
+class NumericBoundRule
+class DateNotInFutureRule
+class FieldComparisonRule
+class AllOfRule
+class AnyOfRule
+class ConditionalRule
+
+ValidationRule <|.. RequiredFieldRule
+ValidationRule <|.. AllowedValuesRule
+ValidationRule <|.. NumericBoundRule
+ValidationRule <|.. DateNotInFutureRule
+ValidationRule <|.. FieldComparisonRule
+ValidationRule <|.. AllOfRule
+ValidationRule <|.. AnyOfRule
+ValidationRule <|.. ConditionalRule
+AllOfRule o-- ValidationRule
+AnyOfRule o-- ValidationRule
+ConditionalRule o-- ValidationRule
+
+class AttendanceRegistered <<Event>> {
+  +atendimento_id: Int
+  +setor_codigo: String
+  +data_atendimento: Date
+  +correlation_id: String
+}
+
+class DomainEventBus <<ObserverSubject>> {
+  +subscribe(handler)
+  +publish_after_commit(event)
+}
+
+class OperationalTelemetryHandler <<Observer>> {
+  +handle(event: AttendanceRegistered)
+}
+
+DomainEventBus o-- OperationalTelemetryHandler
+DomainEventBus ..> AttendanceRegistered
+@enduml

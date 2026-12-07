@@ -1,0 +1,64 @@
+@startuml operacional_classes
+title SIGDEI — Diagrama de Classes: Empresas, Processadores e Estratégias (Parte 4)
+skinparam classAttributeIconSize 0
+
+class Empresa {
+  +id: BigInt
+  +cnpj: String(14) <<unique>>
+  +razao_social: String
+  +ramo_atividade: String
+}
+
+class Atendimento {
+  +id: BigInt
+  +data_atendimento: Date
+  +colaborador: Users
+  +setor: Sector
+  +empresa: Empresa
+  +desfecho: String
+  +chave_idempotencia: String <<unique>>
+}
+
+class CampoSetor {
+  +codigo: String
+  +tipo_dado: String
+  +obrigatorio: Boolean
+  +condicao_obrigatoria: JSON
+  +validacao: JSON
+}
+
+class ValorCampoAtendimento {
+  +atendimento: Atendimento
+  +campo: CampoSetor
+  +valor_texto / valor_inteiro / valor_decimal / valor_data / valor_booleano / valor_cbo
+}
+
+class AttendanceProcessorFactory <<SimpleFactory>> {
+  +create_for_sector(sector_code): BaseAttendanceProcessor
+}
+
+abstract class BaseAttendanceProcessor <<TemplateMethod>> {
+  +process(command: AttendanceCommand): AttendanceResult
+  #before_transaction()
+  #enrich_in_transaction()
+}
+
+class BancoPovoAttendanceProcessor
+class PATAttendanceProcessor
+class SebraeAttendanceProcessor
+class ProconAttendanceProcessor
+
+BaseAttendanceProcessor <|-- BancoPovoAttendanceProcessor
+BaseAttendanceProcessor <|-- PATAttendanceProcessor
+BaseAttendanceProcessor <|-- SebraeAttendanceProcessor
+BaseAttendanceProcessor <|-- ProconAttendanceProcessor
+
+interface SectorValidationStrategy <<Strategy>> {
+  +validate_and_enrich(context)
+}
+BaseAttendanceProcessor --> SectorValidationStrategy
+AttendanceProcessorFactory ..> BaseAttendanceProcessor
+Empresa "1" -- "*" Atendimento
+Atendimento "1" -- "*" ValorCampoAtendimento
+CampoSetor "1" -- "*" ValorCampoAtendimento
+@enduml

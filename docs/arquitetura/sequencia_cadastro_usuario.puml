@@ -1,0 +1,18 @@
+@startuml sequencia_cadastro_usuario
+title SIGDEI — Sequência de Cadastro e Gestão de Usuários (Secretário)
+actor Secretario
+participant Frontend
+participant UserViewSet
+participant CanManageUsers
+participant UserService
+participant PostgreSQL
+
+Secretario -> Frontend: Preenche formulário em usuarios.html
+Frontend -> UserViewSet: POST /api/v1/usuarios/
+UserViewSet -> CanManageUsers: has_permission(Secretário, primeiro_acesso=false)
+CanManageUsers --> UserViewSet: Permitido
+UserViewSet -> UserService: create_user(payload, actor)
+UserService -> UserService: Valida perfil oficial, setor, matrícula única e senha forte
+UserService -> PostgreSQL: INSERT users (primeiro_acesso=true) + AuditoriaSeguranca(USUARIO_CRIADO)
+UserViewSet --> Frontend: 201 Created
+@enduml

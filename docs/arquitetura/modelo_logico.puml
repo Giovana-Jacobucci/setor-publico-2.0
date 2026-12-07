@@ -1,0 +1,157 @@
+@startuml SIGDEI_Modelo_Logico
+title SIGDEI — Modelo Lógico Relacional Atualizado (Parte 2 — PostgreSQL)
+hide circle
+skinparam linetype ortho
+
+entity "setores" as setores {
+  * **id_setor** : SERIAL <<PK>>
+  --
+  * codigo : VARCHAR(10) <<UQ, CK>>
+  * nome : VARCHAR(255)
+  * ativo : BOOLEAN
+  * escopo_reduzido : BOOLEAN
+  * possui_indicadores_proprios : BOOLEAN
+  * participa_fomento_cruzado : BOOLEAN
+  * requer_sigilo_cnpj : BOOLEAN
+}
+
+entity "usuarios" as usuarios {
+  * **id_usuario** : SERIAL <<PK>>
+  --
+  * matricula : VARCHAR(100) <<UQ>>
+  * nome : VARCHAR(255)
+  * senha_hash : VARCHAR(255)
+  funcao : VARCHAR(255)
+  * nivel_acesso : VARCHAR(30) <<CK>>
+  id_setor : INTEGER <<FK>>
+  * primeiro_acesso : BOOLEAN
+  pergunta_seguranca : VARCHAR(255)
+  resposta_seguranca_hash : VARCHAR(255)
+  * ativo : BOOLEAN
+  * criado_em : TIMESTAMPTZ
+  * atualizado_em : TIMESTAMPTZ
+}
+
+entity "ocupacoes_cbo" as cbo {
+  * **id_ocupacao** : SERIAL <<PK>>
+  --
+  * codigo : VARCHAR(15) <<UQ>>
+  * titulo : VARCHAR(200)
+  * familia : VARCHAR(120)
+  * ativo : BOOLEAN
+}
+
+entity "empresas" as empresas {
+  * **id** : BIGSERIAL <<PK>>
+  --
+  * cnpj : VARCHAR(14) <<UQ, CK>>
+  * razao_social : VARCHAR(255)
+  * ramo_atividade : VARCHAR(80) <<CK>>
+  * criado_em : TIMESTAMPTZ
+  * atualizado_em : TIMESTAMPTZ
+}
+
+entity "atendimentos" as atendimentos {
+  * **id** : BIGSERIAL <<PK>>
+  --
+  * data_atendimento : DATE
+  * id_colaborador : INTEGER <<FK>>
+  * id_setor : INTEGER <<FK>>
+  * id_empresa : BIGINT <<FK>>
+  * desfecho : VARCHAR(60) <<CK>>
+  * criado_em : TIMESTAMPTZ
+  * atualizado_em : TIMESTAMPTZ
+}
+
+entity "campos_setor" as campos_setor {
+  * **id_campo** : SERIAL <<PK>>
+  --
+  * id_setor : INTEGER <<FK, UQ1>>
+  * codigo : VARCHAR(20) <<UQ1>>
+  * nome : VARCHAR(150)
+  * descricao : TEXT
+  * tipo_dado : VARCHAR(25) <<CK>>
+  * obrigatorio : BOOLEAN
+  * automatico : BOOLEAN
+  condicao_obrigatoria : JSONB
+  validacao : JSONB
+  dominio_valores : JSONB
+  * ordem : SMALLINT
+  * ativo : BOOLEAN
+}
+
+entity "valores_campos_atendimento" as valores_campos {
+  * **id** : BIGSERIAL <<PK>>
+  --
+  * id_atendimento : BIGINT <<FK, UQ1>>
+  * id_campo : INTEGER <<FK, UQ1>>
+  valor_texto : TEXT
+  valor_inteiro : INTEGER
+  valor_decimal : NUMERIC(14,2)
+  valor_data : DATE
+  valor_booleano : BOOLEAN
+  id_ocupacao_cbo : INTEGER <<FK>>
+}
+
+entity "indicadores" as indicadores {
+  * **id_indicador** : SERIAL <<PK>>
+  --
+  * codigo : VARCHAR(20) <<UQ>>
+  * nome : VARCHAR(255)
+  id_setor : INTEGER <<FK>>
+  * escopo : VARCHAR(20) <<CK>>
+  * tipo_dado : VARCHAR(25) <<CK>>
+  * unidade : VARCHAR(50)
+  * formula_descricao : TEXT
+  * view_origem : VARCHAR(80) <<CK>>
+  * view_implementada : BOOLEAN
+  * ativo : BOOLEAN
+}
+
+entity "configuracoes_indicadores_setor" as cfg_ind {
+  * **id_configuracao** : SERIAL <<PK>>
+  --
+  * id_setor : INTEGER <<FK, UQ1>>
+  * id_indicador : INTEGER <<FK, UQ1>>
+  * exibir : BOOLEAN
+  * ordem : SMALLINT
+  id_usuario_atualizacao : INTEGER <<FK>>
+  * atualizado_em : TIMESTAMPTZ
+}
+
+entity "auditoria_consultas_ia" as audit_ia {
+  * **id_auditoria** : BIGSERIAL <<PK>>
+  --
+  * id_usuario : INTEGER <<FK>>
+  id_setor_contexto : INTEGER <<FK>>
+  * pergunta : TEXT
+  * resposta : TEXT
+  periodo_inicio : DATE
+  periodo_fim : DATE
+  * views_consultadas : JSONB
+  * modelo_roteador : VARCHAR(80)
+  * modelo_resposta : VARCHAR(80)
+  latencia_ms : INTEGER
+  * sucesso : BOOLEAN
+  * erro_detalhe : VARCHAR(255)
+  * criado_em : TIMESTAMPTZ
+}
+
+setores ||--o{ usuarios : "PROTECT"
+setores ||--o{ atendimentos : "PROTECT"
+usuarios ||--o{ atendimentos : "PROTECT"
+empresas ||--o{ atendimentos : "PROTECT"
+
+setores ||--|{ campos_setor : "PROTECT"
+atendimentos ||--o{ valores_campos : "CASCADE"
+campos_setor ||--o{ valores_campos : "PROTECT"
+cbo |o--o{ valores_campos : "PROTECT"
+
+setores |o--o{ indicadores : "PROTECT"
+setores ||--o{ cfg_ind : "PROTECT"
+indicadores ||--o{ cfg_ind : "PROTECT"
+usuarios |o--o{ cfg_ind : "SET NULL"
+
+usuarios ||--o{ audit_ia : "PROTECT"
+setores |o--o{ audit_ia : "PROTECT"
+@enduml

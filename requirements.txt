@@ -1,4 +1,2 @@
-llama-index-core>=0.12,<1
-llama-index-llms-ollama>=0.6,<1
-llama-index-embeddings-ollama>=0.6,<1
-llama-index-readers-file>=0.4,<1
+# Redireciona para o arquivo oficial de dependências do backend SIGDEI
+-r sistema/backend/requirements.txt

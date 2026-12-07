@@ -1,0 +1,38 @@
+@startuml relatorios_builder_facade
+title SIGDEI — Builder, Director e Façade de Relatórios PDF (Parte 6)
+skinparam classAttributeIconSize 0
+
+class ReportFacade <<Facade>> {
+  +get_sector_report_data()
+  +generate_sector_pdf()
+  +get_cross_report_data()
+  +generate_cross_pdf()
+}
+
+class ReportDirector {
+  +construct(builder: ReportBuilder): ReportDocumentModel
+}
+
+interface ReportBuilder <<Builder>> {
+  +build_header()
+  +build_title()
+  +build_period()
+  +build_summary()
+  +build_indicators()
+  +build_charts()
+  +build_tables()
+  +build_sources()
+  +build_footer()
+  +build()
+}
+
+class SectorReportBuilder
+class CrossIndicatorsReportBuilder
+class ReportLabPdfGenerator
+
+ReportBuilder <|.. SectorReportBuilder
+ReportBuilder <|.. CrossIndicatorsReportBuilder
+ReportDirector --> ReportBuilder
+ReportFacade --> ReportDirector
+ReportFacade --> ReportLabPdfGenerator
+@enduml

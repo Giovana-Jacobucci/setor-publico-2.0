@@ -1,0 +1,1198 @@
+{
+    "info": {
+        "name": "SIGDEI API (Parte 3 — Autenticação, Usuários e Segurança)",
+        "description": "Coleção Postman atualizada para a API v1 do SIGDEI — Departamento de Desenvolvimento Econômico de Iracemápolis/SP.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:8000/api/v1",
+            "type": "string"
+        },
+        {
+            "key": "access_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "reset_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "matricula",
+            "value": "SEC-001",
+            "type": "string"
+        },
+        {
+            "key": "senha",
+            "value": "<DEFINIR_SENHA_SEGURA>",
+            "type": "string"
+        },
+        {
+            "key": "nova_senha",
+            "value": "<DEFINIR_NOVA_SENHA_SEGURA>",
+            "type": "string"
+        },
+        {
+            "key": "resposta_seguranca",
+            "value": "<DEFINIR_RESPOSTA_SEGURANCA>",
+            "type": "string"
+        },
+        {
+            "key": "usuario_id",
+            "value": "1",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "Autenticação e Sessão",
+            "item": [
+                {
+                    "name": "Login (POST /login/)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    if (jsonData.access) pm.collectionVariables.set(\"access_token\", jsonData.access);",
+                                    "    if (jsonData.refresh) pm.collectionVariables.set(\"refresh_token\", jsonData.refresh);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"matricula\": \"{{matricula}}\",\n    \"senha\": \"{{senha}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/login/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Renovar Token (POST /token/refresh/)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    if (jsonData.access) pm.collectionVariables.set(\"access_token\", jsonData.access);",
+                                    "    if (jsonData.refresh) pm.collectionVariables.set(\"refresh_token\", jsonData.refresh);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"refresh\": \"{{refresh_token}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/token/refresh/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "token",
+                                "refresh",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Logout (POST /logout/)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"refresh\": \"{{refresh_token}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/logout/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "logout",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Meu Perfil (GET /usuarios/me/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/usuarios/me/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "usuarios",
+                                "me",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Primeiro Acesso (POST /usuarios/primeiro-acesso/)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nova_senha\": \"{{nova_senha}}\",\n    \"pergunta_seguranca\": \"Qual o nome do primeiro projeto municipal?\",\n    \"resposta_seguranca\": \"{{resposta_seguranca}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/usuarios/primeiro-acesso/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "usuarios",
+                                "primeiro-acesso",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Alterar Senha (POST /usuarios/alterar-senha/)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"senha_atual\": \"{{senha}}\",\n    \"nova_senha\": \"{{nova_senha}}\",\n    \"pergunta_seguranca\": \"Qual o nome do primeiro projeto municipal?\",\n    \"resposta_seguranca\": \"{{resposta_seguranca}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/usuarios/alterar-senha/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "usuarios",
+                                "alterar-senha",
+                                ""
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Recuperação de Senha (3 Etapas)",
+            "item": [
+                {
+                    "name": "1. Obter Pergunta (POST /recuperar-senha/pergunta/)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"matricula\": \"{{matricula}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/recuperar-senha/pergunta/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "recuperar-senha",
+                                "pergunta",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "2. Verificar Resposta (POST /recuperar-senha/verificar/)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    if (jsonData.reset_token) pm.collectionVariables.set(\"reset_token\", jsonData.reset_token);",
+                                    "}"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"matricula\": \"{{matricula}}\",\n    \"resposta_seguranca\": \"{{resposta_seguranca}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/recuperar-senha/verificar/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "recuperar-senha",
+                                "verificar",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "3. Redefinir Senha (POST /recuperar-senha/redefinir/)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"matricula\": \"{{matricula}}\",\n    \"reset_token\": \"{{reset_token}}\",\n    \"nova_senha\": \"{{nova_senha}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/recuperar-senha/redefinir/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "recuperar-senha",
+                                "redefinir",
+                                ""
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Usuários",
+            "item": [
+                {
+                    "name": "Listar / Pesquisar / Filtrar Usuários (GET /usuarios/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/usuarios/?search=&setor=&nivel_acesso=&ativo=true&page=1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "usuarios",
+                                ""
+                            ],
+                            "query": [
+                                {
+                                    "key": "search",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "setor",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "nivel_acesso",
+                                    "value": ""
+                                },
+                                {
+                                    "key": "ativo",
+                                    "value": "true"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Cadastrar Usuário (POST /usuarios/)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nome\": \"Servidor Exemplo\",\n    \"matricula\": \"PAT-001\",\n    \"senha\": \"{{senha}}\",\n    \"nivel_acesso\": \"Colaborador\",\n    \"id_setor\": 2,\n    \"funcao\": \"Atendente\",\n    \"atividade\": \"Atendimento ao trabalhador\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/usuarios/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "usuarios",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Detalhar Usuário (GET /usuarios/:id/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/usuarios/{{usuario_id}}/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "usuarios",
+                                "{{usuario_id}}",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Atualizar Usuário (PATCH /usuarios/:id/)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"funcao\": \"Analista\",\n    \"ativo\": true\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/usuarios/{{usuario_id}}/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "usuarios",
+                                "{{usuario_id}}",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Excluir ou Desativar Usuário (DELETE /usuarios/:id/)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/usuarios/{{usuario_id}}/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "usuarios",
+                                "{{usuario_id}}",
+                                ""
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Empresas e Atendimentos (Parte 4)",
+            "item": [
+                {
+                    "name": "Consultar Empresa por CNPJ (GET /empresas/consultar/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/empresas/consultar/?cnpj=11222333000181",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "empresas",
+                                "consultar",
+                                ""
+                            ],
+                            "query": [
+                                {
+                                    "key": "cnpj",
+                                    "value": "11222333000181"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Listar Empresas Autorizadas (GET /empresas/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/empresas/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "empresas",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Histórico Compartilhado da Empresa (GET /empresas/:id/historico/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/empresas/1/historico/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "empresas",
+                                "1",
+                                "historico",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Configuração do Formulário Dinâmico (GET /atendimentos/configuracao/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/atendimentos/configuracao/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "atendimentos",
+                                "configuracao",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Registrar Atendimento (POST /atendimentos/)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"empresa\": {\n        \"cnpj\": \"11222333000181\",\n        \"razao_social\": \"Empresa Exemplo Ltda\",\n        \"ramo_atividade\": \"Comércio varejista em geral\"\n    },\n    \"data_atendimento\": \"2026-11-24\",\n    \"desfecho\": \"Resolvido\",\n    \"campos_especificos\": {\n        \"SB01\": \"Orientação individual\",\n        \"SB02\": \"Plano de negócio\",\n        \"SB03\": \"MEI\"\n    }\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/atendimentos/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "atendimentos",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Listar Atendimentos Segregados (GET /atendimentos/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/atendimentos/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "atendimentos",
+                                ""
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Indicadores e Cruzados (Parte 5)",
+            "item": [
+                {
+                    "name": "Catálogo de Indicadores (GET /indicadores/catalogo/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/indicadores/catalogo/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "indicadores",
+                                "catalogo",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Indicadores Setoriais Calculados (GET /indicadores/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/indicadores/?data_inicio=2026-01-01&data_fim=2026-11-24",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "indicadores",
+                                ""
+                            ],
+                            "query": [
+                                {
+                                    "key": "data_inicio",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "data_fim",
+                                    "value": "2026-11-24"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Configurar Indicadores do Setor (PUT /indicadores/configuracao/)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"indicadores\": [\n        {\n            \"codigo\": \"BP-I1\",\n            \"exibir\": true,\n            \"ordem\": 1\n        }\n    ]\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/indicadores/configuracao/?setor=BP",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "indicadores",
+                                "configuracao",
+                                ""
+                            ],
+                            "query": [
+                                {
+                                    "key": "setor",
+                                    "value": "BP"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Evolução Temporal (GET /indicadores/BP-I1/evolucao/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/indicadores/BP-I1/evolucao/?data_inicio=2026-01-01&data_fim=2026-11-24&granularidade=mensal",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "indicadores",
+                                "BP-I1",
+                                "evolucao",
+                                ""
+                            ],
+                            "query": [
+                                {
+                                    "key": "data_inicio",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "data_fim",
+                                    "value": "2026-11-24"
+                                },
+                                {
+                                    "key": "granularidade",
+                                    "value": "mensal"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Comparar Períodos (GET /indicadores/BP-I1/comparar-periodos/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/indicadores/BP-I1/comparar-periodos/?inicio_a=2026-01-01&fim_a=2026-03-31&inicio_b=2026-04-01&fim_b=2026-06-30",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "indicadores",
+                                "BP-I1",
+                                "comparar-periodos",
+                                ""
+                            ],
+                            "query": [
+                                {
+                                    "key": "inicio_a",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "fim_a",
+                                    "value": "2026-03-31"
+                                },
+                                {
+                                    "key": "inicio_b",
+                                    "value": "2026-04-01"
+                                },
+                                {
+                                    "key": "fim_b",
+                                    "value": "2026-06-30"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Indicadores Cruzados IC-01..IC-04 (GET /indicadores-cruzados/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/indicadores-cruzados/?data_inicio=2026-01-01&data_fim=2026-11-24",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "indicadores-cruzados",
+                                ""
+                            ],
+                            "query": [
+                                {
+                                    "key": "data_inicio",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "data_fim",
+                                    "value": "2026-11-24"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Detalhamento de Trilhas (GET /indicadores-cruzados/IC-04/detalhamento/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/indicadores-cruzados/IC-04/detalhamento/?data_inicio=2026-01-01&data_fim=2026-11-24",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "indicadores-cruzados",
+                                "IC-04",
+                                "detalhamento",
+                                ""
+                            ],
+                            "query": [
+                                {
+                                    "key": "data_inicio",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "data_fim",
+                                    "value": "2026-11-24"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Relatórios PDF (Parte 6)",
+            "item": [
+                {
+                    "name": "Dados Relatório Setorial (GET /relatorios/setorial/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/relatorios/setorial/?data_inicio=2026-01-01&data_fim=2026-11-24",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "relatorios",
+                                "setorial",
+                                ""
+                            ],
+                            "query": [
+                                {
+                                    "key": "data_inicio",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "data_fim",
+                                    "value": "2026-11-24"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Exportar PDF Setorial (GET /relatorios/setorial/pdf/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/relatorios/setorial/pdf/?data_inicio=2026-01-01&data_fim=2026-11-24",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "relatorios",
+                                "setorial",
+                                "pdf",
+                                ""
+                            ],
+                            "query": [
+                                {
+                                    "key": "data_inicio",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "data_fim",
+                                    "value": "2026-11-24"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Exportar PDF Impacto Cruzado (GET /relatorios/impacto-cruzado/pdf/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/relatorios/impacto-cruzado/pdf/?data_inicio=2026-01-01&data_fim=2026-11-24",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "relatorios",
+                                "impacto-cruzado",
+                                "pdf",
+                                ""
+                            ],
+                            "query": [
+                                {
+                                    "key": "data_inicio",
+                                    "value": "2026-01-01"
+                                },
+                                {
+                                    "key": "data_fim",
+                                    "value": "2026-11-24"
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Setores e Domínios (Base)",
+            "item": [
+                {
+                    "name": "Listar Setores Autorizados (GET /setores/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/setores/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "setores",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Listar Campos por Setor (GET /campos-setor/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/campos-setor/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "campos-setor",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Listar CBOs (GET /dominios/cbo/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/dominios/cbo/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "dominios",
+                                "cbo",
+                                ""
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Listar Catálogo de Indicadores (GET /indicadores/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/indicadores/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "indicadores",
+                                ""
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Assistente GAFIA (IA Local)",
+            "item": [
+                {
+                    "name": "Status do Assistente (GET /assistente/status/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/assistente/status/",
+                            "host": ["{{base_url}}"],
+                            "path": ["assistente", "status", ""]
+                        }
+                    }
+                },
+                {
+                    "name": "Perguntar ao Assistente (POST /assistente/perguntar/)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"pergunta\": \"Quanto foi liberado em crédito pelo Banco do Povo em 2026?\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/assistente/perguntar/",
+                            "host": ["{{base_url}}"],
+                            "path": ["assistente", "perguntar", ""]
+                        }
+                    }
+                },
+                {
+                    "name": "Histórico de Consultas IA (GET /assistente/historico/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/assistente/historico/",
+                            "host": ["{{base_url}}"],
+                            "path": ["assistente", "historico", ""]
+                        }
+                    }
+                },
+                {
+                    "name": "Listar Conversas (GET /assistente/conversas/)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/assistente/conversas/",
+                            "host": ["{{base_url}}"],
+                            "path": ["assistente", "conversas", ""]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

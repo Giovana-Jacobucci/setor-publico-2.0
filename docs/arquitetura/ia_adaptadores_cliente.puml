@@ -1,0 +1,51 @@
+@startuml ia_adaptadores_cliente
+title SIGDEI — Adaptadores e Cliente HTTP Ollama (ai_docs)
+skinparam classAttributeIconSize 0
+
+interface IntentClassifier {
+  +classify(question, authorized_catalog_summary, authorized_tools, conversation_context)
+}
+
+interface ResponseGenerator {
+  +generate(question, official_results, sources)
+}
+
+class QwenAdapter {
+  -client: OllamaClient
+  -model: str = "qwen2.5:1.5b"
+  +classify(...)
+}
+
+class LlamaAdapter {
+  -client: OllamaClient
+  -model: str = "llama3.2:3b"
+  +generate(...)
+}
+
+class OllamaClient {
+  -base_url: str
+  -semaphore: BoundedSemaphore
+  +chat(model, messages, format_json, temperature, timeout, num_predict)
+}
+
+class ToolRegistry {
+  -facade: IndicatorFacade
+  +list_tool_names()
+  +execute(name, user, params)
+}
+
+class AssistantOrchestrator {
+  -classifier: IntentClassifier
+  -generator: ResponseGenerator
+  -tool_registry: ToolRegistry
+  +handle_question(user, question, conversation_id, explicit_period)
+}
+
+IntentClassifier <|.. QwenAdapter
+ResponseGenerator <|.. LlamaAdapter
+QwenAdapter --> OllamaClient
+LlamaAdapter --> OllamaClient
+AssistantOrchestrator --> IntentClassifier
+AssistantOrchestrator --> ResponseGenerator
+AssistantOrchestrator --> ToolRegistry
+@enduml

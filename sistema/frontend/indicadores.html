@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo e Configuração de Indicadores | SIGDEI</title>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261125">
+  <style>
+    .ind-wrap { max-width: 1120px; margin: 0 auto; padding: 20px 18px 48px; }
+    .ind-panel { background: #fff; border: 1px solid #d7e1e9; border-radius: 14px; padding: 20px; margin-bottom: 18px; color: #0f172a; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .card-indicador { background: #fff; border: 1px solid #d7e1e9; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; color: #0f172a; }
+    .card-title { font-size: 1rem; font-weight: 700; color: #0f3a63; margin: 6px 0; }
+    .card-meta { font-size: .85rem; color: #475467; line-height: 1.45; }
+    .badge-code { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: .78rem; font-weight: 700; background: #fef3c7; color: #92400e; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; color: #0f3a63; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="ind-wrap">
+    <header class="ind-panel">
+      <h1 style="margin:0; color:#0f3a63;">Catálogo Oficial e Configuração de Indicadores</h1>
+    </header>
+
+    <section id="config-panel" class="ind-panel" hidden>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+        <h2 style="margin:0; font-size:1.15rem; color:#0f3a63;">Configuração do Painel Setorial</h2>
+        <div id="cfg-sector-wrap" hidden>
+          <label for="cfg-sector-select" style="font-weight:600; margin-right:6px;">Setor:</label>
+          <select id="cfg-sector-select" class="form-control" style="display:inline-block; width:auto;"></select>
+        </div>
+      </div>
+      <div id="cfg-feedback" class="alert" hidden role="alert"></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Exibir</th>
+              <th>Código</th>
+              <th>Indicador</th>
+              <th>Ordem</th>
+              <th>Reordenar</th>
+            </tr>
+          </thead>
+          <tbody id="cfg-table-body"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px;">
+        <button id="btn-save-cfg" type="button" class="btn btn-primary">Salvar Configuração</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="cat-title">
+      <h2 id="cat-title" style="color:#0f3a63; margin-bottom:12px;">Catálogo Autorizado</h2>
+      <div class="grid-cards" id="indicadores-container">
+        <p>Carregando catálogo oficial...</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/pages/indicadores.js"></script>
+</body>
+</html>

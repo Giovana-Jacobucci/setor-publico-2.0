@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat IA • Analista de Dados SIGDEI</title>
+  <link rel="stylesheet" href="assets/css/style.css?v=20261125">
+  <style>
+    body { background: #f1f5f9; color: #0f172a; margin: 0; }
+    .analyst-shell { max-width: 1260px; margin: 0 auto; padding: 18px; display: grid; gap: 14px; }
+    .analyst-topbar {
+      background: linear-gradient(135deg, #0b2d4d 0%, #0f3a63 100%);
+      color: #fff; border-radius: 14px; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 6px 18px rgba(11, 45, 77, .16);
+    }
+    .analyst-brand { display: flex; align-items: center; gap: 12px; }
+    .analyst-avatar {
+      width: 40px; height: 40px; border-radius: 10px; background: rgba(244, 178, 51, .18);
+      border: 1px solid rgba(244, 178, 51, .5); display: grid; place-items: center; font-size: 1.25rem;
+    }
+    .badge-local {
+      background: rgba(16, 185, 129, .2); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, .4);
+      border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 600;
+    }
+    .analyst-status-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+      font-size: .82rem; font-weight: 600; background: rgba(255,255,255,.12); color: #e2e8f0;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+    .analyst-grid { display: grid; grid-template-columns: 290px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .analyst-grid { grid-template-columns: 1fr; } }
+    .panel-card {
+      background: #fff; border: 1px solid #d7e1e9; border-radius: 14px; padding: 16px;
+      box-shadow: 0 4px 12px rgba(15, 58, 99, .05);
+    }
+    .sidebar-section-title {
+      font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      color: #64748b; margin: 0 0 10px;
+    }
+    .clean-input {
+      width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 9px;
+      border: 1px solid #cbd5e1; background: #ffffff !important; color: #0f172a !important;
+      font-size: .9rem; font-family: inherit;
+    }
+    .clean-input:focus { border-color: #0f3a63; outline: 2px solid rgba(15, 58, 99, .15); }
+    .chat-card { display: grid; grid-template-rows: 1fr auto auto; min-height: 540px; padding: 0; overflow: hidden; }
+    .messages-box {
+      padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      max-height: 440px; overflow-y: auto; background: #f8fafc;
+    }
+    .msg-item { padding: 13px 16px; border-radius: 14px; line-height: 1.55; font-size: .93rem; white-space: pre-wrap; }
+    .msg-user { background: #0f3a63; color: #fff; align-self: flex-end; max-width: 80%; border-bottom-right-radius: 4px; }
+    .msg-assistant { background: #fff; border: 1px solid #dce5ee; color: #0f172a; align-self: flex-start; max-width: 92%; border-bottom-left-radius: 4px; box-shadow: 0 2px 6px rgba(15,58,99,.04); }
+    .msg-system-pill {
+      align-self: center; background: #e2e8f0; color: #334155; font-size: .8rem; font-weight: 600;
+      padding: 5px 14px; border-radius: 999px;
+    }
+    .msg-results { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .msg-kpi-pill { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 8px; padding: 4px 10px; font-size: .82rem; font-weight: 700; }
+    .msg-sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0; font-size: .8rem; color: #475467; }
+    .quick-pills-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: #fff; border-top: 1px solid #e2e8f0;
+    }
+    .quick-pill {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f3a63; border-radius: 999px;
+      padding: 6px 12px; font-size: .82rem; font-weight: 600; cursor: pointer; transition: all .15s ease;
+    }
+    .quick-pill:hover { background: #0f3a63; color: #fff; border-color: #0f3a63; }
+    .quick-pill-forecast { border-color: #10b981; color: #065f46; background: #ecfdf5; }
+    .quick-pill-forecast:hover { background: #059669; color: #fff; border-color: #059669; }
+    .ask-composer { padding: 12px 16px; background: #fff; border-top: 1px solid #e2e8f0; display: grid; gap: 8px; }
+    .composer-row { display: flex; gap: 10px; align-items: flex-end; }
+    .history-list { margin: 0; padding-left: 16px; color: #334155; font-size: .83rem; display: grid; gap: 6px; max-height: 220px; overflow-y: auto; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="assets/js/api-client.js" defer></script>
+  <script src="assets/js/core/formatters.js" defer></script>
+  <script src="assets/js/assistente.js" defer></script>
+</head>
+<body>
+  <main class="analyst-shell">
+    <header class="analyst-topbar">
+      <div class="analyst-brand">
+        <div class="analyst-avatar" aria-hidden="true">🤖</div>
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h1 style="margin:0; font-size:1.15rem; color:#fff;">Chat IA • Analista de Dados SIGDEI</h1>
+            <span class="badge-local">100% Local &amp; Sem Custos de Token</span>
+          </div>
+          <p style="margin:2px 0 0; font-size:.82rem; color:#cbd5e1;">Motor PLN local via Ollama conectado em tempo real aos indicadores oficiais do SIGDEI.</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span id="assistant-status" class="analyst-status-pill" role="status"><span class="status-dot"></span> Verificando Ollama...</span>
+        <button id="btn-new-conv" type="button" class="btn" style="background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.28);">Nova Conversa</button>
+      </div>
+    </header>
+
+    <div class="analyst-grid">
+      <aside style="display:grid; gap:14px;">
+        <section class="panel-card" aria-label="Modelo de Inteligência Artificial">
+          <h2 class="sidebar-section-title">⚙ Modelo de Inteligência Artificial</h2>
+          <label for="model-select" style="display:block; font-size:.83rem; font-weight:600; margin-bottom:6px; color:#334155;">Modelo (Local ou Nuvem)</label>
+          <select id="model-select" class="clean-input">
+            <optgroup label="🏠 Modelos Locais (Ollama — Grátis &amp; 0 Tokens)">
+              <option value="llama3.2:3b" selected>llama3.2:3b (🧠 Alta Precisão)</option>
+              <option value="qwen2.5:1.5b">qwen2.5:1.5b (⚡ Ultraleve e Rápido)</option>
+            </optgroup>
+            <optgroup label="✨ Google Gemini (API)">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (⚡ Rápido)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (🧠 Avançado)</option>
+            </optgroup>
+            <optgroup label="🤖 OpenAI (API)">
+              <option value="gpt-4o-mini">gpt-4o-mini (⚡ Rápido &amp; Econômico)</option>
+              <option value="gpt-4o">gpt-4o (🧠 Raciocínio Avançado)</option>
+            </optgroup>
+            <optgroup label="☁️ Anthropic Claude (API)">
+              <option value="claude-3-5-haiku-20241022">claude-3-5-haiku (⚡ Rápido &amp; Econômico)</option>
+              <option value="claude-3-5-sonnet-20241022">claude-3-5-sonnet (🧠 Raciocínio Avançado)</option>
+            </optgroup>
+          </select>
+          <button id="btn-config-cloud" type="button" class="btn" style="margin-top:10px; width:100%; background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; font-size:.83rem; font-weight:600;">
+            🔑 Configurar Chaves de API (Gemini / OpenAI / Claude)
+          </button>
+          <div id="cloud-status-badges" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; font-size:.75rem;"></div>
+        </section>
+
+        <section class="panel-card" aria-label="Período de análise">
+          <h2 class="sidebar-section-title">📅 Período dos Dados</h2>
+          <div style="display:grid; gap:10px;">
+            <label style="font-size:.83rem; font-weight:600; color:#334155;">Data Início
+              <input id="ast-start" type="date" class="clean-input" style="margin-top:4px;">
+            </label>
+            <label style="font-size:.83rem; font-weight:600; color:#334155;">Data Fim
+              <input id="ast-end" type="date" class="clean-input" style="margin-top:4px;">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel-card" aria-label="Histórico recente">
+          <h2 class="sidebar-section-title">🕒 Histórico Auditado (US29)</h2>
+          <ul id="history-list" class="history-list"></ul>
+        </section>
+      </aside>
+
+      <section class="panel-card chat-card" aria-label="Conversa com o Analista de Dados">
+        <div id="messages-box" class="messages-box" aria-live="polite"></div>
+
+        <div id="suggestions-container" class="quick-pills-bar" aria-label="Atalhos analíticos"></div>
+
+        <form id="ask-form" class="ask-composer">
+          <div class="composer-row">
+            <textarea id="question-input" class="clean-input" rows="2" maxlength="1500"
+                      placeholder="Pergunte ao analista de dados (ex.: 'Qual o volume de crédito liberado e previsão para os próximos meses?')" required></textarea>
+            <button id="btn-send-question" type="submit" class="btn btn-primary" style="white-space:nowrap; height:44px;">Enviar ➤</button>
+            <button id="btn-cancel-wait" type="button" class="btn" style="background:#fee2e2; color:#991b1b; white-space:nowrap; height:44px;" hidden>Cancelar</button>
+          </div>
+          <span id="ask-progress" role="status" style="font-size:.82rem; color:#475467;"></span>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div id="cloud-modal" hidden style="position:fixed; inset:0; background:rgba(15,23,42,.55); display:grid; place-items:center; z-index:999; padding:16px;">
+    <div style="background:#fff; border-radius:16px; max-width:460px; width:100%; padding:22px; box-shadow:0 20px 50px rgba(15,23,42,.3); border:1px solid #dce5ee;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0; font-size:1.08rem; color:#0f3a63;">🔑 Configurar API em Nuvem</h2>
+          <p style="margin:2px 0 0; font-size:.82rem; color:#64748b;">Google Gemini, OpenAI ou Anthropic Claude</p>
+        </div>
+        <button id="btn-close-cloud-modal" type="button" aria-label="Fechar" style="border:0; background:transparent; font-size:1.25rem; cursor:pointer; color:#64748b;">✕</button>
+      </div>
+      <form id="cloud-key-form" style="display:grid; gap:12px;">
+        <label style="font-size:.84rem; font-weight:600; color:#334155;">Provedor
+          <select id="cloud-provider-select" class="clean-input" style="margin-top:4px;">
+            <option value="gemini">Google Gemini (GEMINI_API_KEY)</option>
+            <option value="openai">OpenAI (OPENAI_API_KEY)</option>
+            <option value="anthropic">Anthropic Claude (ANTHROPIC_API_KEY)</option>
+          </select>
+        </label>
+        <label style="font-size:.84rem; font-weight:600; color:#334155;">Chave de API
+          <div style="display:flex; gap:6px; margin-top:4px;">
+            <input id="cloud-api-key-input" type="password" class="clean-input" placeholder="Cole sua chave de API aqui..." required>
+            <button id="btn-toggle-key" type="button" class="btn" style="background:#f1f5f9; border:1px solid #cbd5e1;" title="Mostrar/Ocultar">👁</button>
+          </div>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:.83rem; color:#334155; cursor:pointer;">
+          <input id="cloud-save-env" type="checkbox" checked>
+          Salvar no arquivo <code>.env</code> local (permanente)
+        </label>
+        <div id="cloud-modal-msg" role="status" style="font-size:.83rem; color:#0f3a63;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button id="btn-cancel-cloud-modal" type="button" class="btn" style="background:#e2e8f0; color:#0f172a;">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Chave</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

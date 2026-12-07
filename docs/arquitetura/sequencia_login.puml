@@ -1,0 +1,31 @@
+@startuml sequencia_login
+title SIGDEI — Sequência de Login por Matrícula e Senha
+actor Servidor
+participant Frontend
+participant LoginView
+participant AuthenticationFacade
+participant RateLimitService
+participant SessionService
+participant PostgreSQL
+
+Servidor -> Frontend: Informa matrícula e senha
+Frontend -> LoginView: POST /api/v1/login/
+LoginView -> AuthenticationFacade: login(matricula, senha, ctx)
+AuthenticationFacade -> RateLimitService: check_not_locked("LOGIN", matricula/ip)
+alt Bloqueado por excesso de tentativas
+  RateLimitService --> AuthenticationFacade: 429 Too Many Requests
+  AuthenticationFacade --> Frontend: Erro 429
+else Permitido
+  AuthenticationFacade -> PostgreSQL: Busca Users por matricula normalizada
+  alt Credenciais inválidas ou inativo
+    AuthenticationFacade -> RateLimitService: register_failure()
+    AuthenticationFacade -> PostgreSQL: Grava AuditoriaSeguranca(LOGIN_FALHA)
+    AuthenticationFacade --> Frontend: 401 Mensagem genérica
+  else Credenciais válidas
+    AuthenticationFacade -> RateLimitService: reset()
+    AuthenticationFacade -> SessionService: create_session(user, refresh_token)
+    SessionService -> PostgreSQL: INSERT sessoes_usuario + AuditoriaSeguranca(LOGIN_SUCESSO)
+    AuthenticationFacade --> Frontend: 200 {access, refresh, user, primeiro_acesso}
+  end
+end
+@enduml

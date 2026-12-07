@@ -1,0 +1,26 @@
+@startuml sequencia_recuperacao_senha
+title SIGDEI — Sequência de Recuperação de Senha em 3 Etapas
+actor Servidor
+participant Frontend
+participant PasswordRecoveryFacade
+participant RateLimitService
+participant PostgreSQL
+
+Servidor -> Frontend: 1. Informa matrícula
+Frontend -> PasswordRecoveryFacade: POST /api/v1/recuperar-senha/pergunta/
+PasswordRecoveryFacade -> PostgreSQL: Consulta pergunta_seguranca
+PasswordRecoveryFacade --> Frontend: 200 {pergunta_seguranca}
+
+Servidor -> Frontend: 2. Informa resposta_seguranca
+Frontend -> PasswordRecoveryFacade: POST /api/v1/recuperar-senha/verificar/
+PasswordRecoveryFacade -> RateLimitService: check_not_locked("RECUPERACAO_SENHA")
+PasswordRecoveryFacade -> PostgreSQL: Verifica resposta_seguranca_hash
+PasswordRecoveryFacade -> PostgreSQL: Salva SHA-256(reset_token) em tokens_recuperacao_senha
+PasswordRecoveryFacade --> Frontend: 200 {reset_token}
+
+Servidor -> Frontend: 3. Informa nova_senha + reset_token
+Frontend -> PasswordRecoveryFacade: POST /api/v1/recuperar-senha/redefinir/
+PasswordRecoveryFacade -> PostgreSQL: Valida token não usado e não expirado
+PasswordRecoveryFacade -> PostgreSQL: Atualiza senha, token_version+1, marca usado_em, revoga sessões
+PasswordRecoveryFacade --> Frontend: 200 {detail}
+@enduml
